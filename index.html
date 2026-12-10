@@ -16,29 +16,31 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        emerald: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            200: '#a7f3d0',
-                            300: '#6ee7b7',
-                            400: '#34d399',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#064e3b',
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        },
+                        colors: {
+                            emerald: {
+                                50: '#ecfdf5',
+                                100: '#d1fae5',
+                                200: '#a7f3d0',
+                                300: '#6ee7b7',
+                                400: '#34d399',
+                                500: '#10b981',
+                                600: '#059669',
+                                700: '#047857',
+                                800: '#065f46',
+                                900: '#064e3b',
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
@@ -975,22 +977,34 @@
                 <div class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Wilayah RT</label>
-                        <select id="baru-rt" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                            <option value="RT 01">RT 01</option>
-                            <option value="RT 02">RT 02</option>
-                            <option value="RT 03">RT 03</option>
-                            <option value="RT 04">RT 04</option>
-                        </select>
+                        <input type="text" id="baru-rt" list="daftar-rt-nasabah" placeholder="RT 12" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">RW</label>
-                        <input type="text" id="baru-rw" value="RW 12" placeholder="RW 12" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                        <input type="text" id="baru-rw" list="daftar-rw-nasabah" value="RW 02" placeholder="RW 02" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. HP / WA</label>
                         <input type="text" id="baru-hp" placeholder="0812-xxxx-xxxx" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                     </div>
                 </div>
+                <datalist id="daftar-rt-nasabah">
+                    <option value="RT 01"></option>
+                    <option value="RT 02"></option>
+                    <option value="RT 03"></option>
+                    <option value="RT 04"></option>
+                    <option value="RT 05"></option>
+                    <option value="RT 06"></option>
+                    <option value="RT 07"></option>
+                    <option value="RT 08"></option>
+                    <option value="RT 09"></option>
+                    <option value="RT 10"></option>
+                    <option value="RT 11"></option>
+                    <option value="RT 12"></option>
+                </datalist>
+                <datalist id="daftar-rw-nasabah">
+                    <option value="RW 02"></option>
+                </datalist>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Alamat Rumah</label>
                     <input type="text" id="baru-alamat" required placeholder="Contoh: Jl. Melati No. 15" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
@@ -1042,16 +1056,11 @@
                 <div class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Wilayah RT</label>
-                        <select id="edit-nasabah-rt" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                            <option value="RT 01">RT 01</option>
-                            <option value="RT 02">RT 02</option>
-                            <option value="RT 03">RT 03</option>
-                            <option value="RT 04">RT 04</option>
-                        </select>
+                        <input type="text" id="edit-nasabah-rt" list="daftar-rt-nasabah" placeholder="RT 12" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">RW</label>
-                        <input type="text" id="edit-nasabah-rw" placeholder="RW 12" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                        <input type="text" id="edit-nasabah-rw" list="daftar-rw-nasabah" placeholder="RW 02" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. HP / WA</label>
@@ -1247,7 +1256,7 @@
             </div>
             <div>
                 <h3 class="text-base font-bold text-slate-800 dark:text-white">Reset Data Pembukuan?</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tindakan ini akan mengembalikan cache lokal ke data contoh awal tahun berjalan.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tindakan ini akan mengembalikan cache lokal ke data awal kosong.</p>
             </div>
             <div class="flex items-center gap-2 pt-2">
                 <button type="button" onclick="closeModal('modal-reset')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50">Batal</button>
@@ -3637,8 +3646,8 @@
             const nama = document.getElementById('baru-nama').value.trim();
             const jenisKelamin = document.getElementById('baru-jk').value || 'Perempuan';
             const nik = document.getElementById('baru-nik').value.trim() || '-';
-            const rt = document.getElementById('baru-rt').value;
-            const rw = document.getElementById('baru-rw').value.trim() || 'RW 12';
+            const rt = document.getElementById('baru-rt').value.trim() || 'RT 12';
+            const rw = document.getElementById('baru-rw').value.trim() || 'RW 02';
             const hp = document.getElementById('baru-hp').value.trim();
             const alamat = document.getElementById('baru-alamat').value.trim();
 
@@ -3680,7 +3689,8 @@
             document.getElementById('baru-nama').value = '';
             document.getElementById('baru-jk').value = 'Perempuan';
             document.getElementById('baru-nik').value = '';
-            document.getElementById('baru-rw').value = 'RW 12';
+            document.getElementById('baru-rt').value = '';
+            document.getElementById('baru-rw').value = 'RW 02';
             document.getElementById('baru-hp').value = '';
             document.getElementById('baru-alamat').value = '';
 
@@ -3703,8 +3713,8 @@
             document.getElementById('edit-nasabah-nama').value = nasabah.nama || '';
             document.getElementById('edit-nasabah-jk').value = nasabah.jenisKelamin || 'Perempuan';
             document.getElementById('edit-nasabah-nik').value = (nasabah.nik && nasabah.nik !== '-') ? nasabah.nik : '';
-            document.getElementById('edit-nasabah-rt').value = nasabah.rt || 'RT 01';
-            document.getElementById('edit-nasabah-rw').value = (nasabah.rw && nasabah.rw !== '-') ? nasabah.rw : 'RW 12';
+            document.getElementById('edit-nasabah-rt').value = (nasabah.rt && nasabah.rt !== '-') ? nasabah.rt : 'RT 01';
+            document.getElementById('edit-nasabah-rw').value = (nasabah.rw && nasabah.rw !== '-') ? nasabah.rw : 'RW 02';
             document.getElementById('edit-nasabah-hp').value = (nasabah.hp && nasabah.hp !== '-') ? nasabah.hp : '';
             document.getElementById('edit-nasabah-alamat').value = nasabah.alamat || '';
 
@@ -3722,8 +3732,8 @@
             const nama = document.getElementById('edit-nasabah-nama').value.trim();
             const jenisKelamin = document.getElementById('edit-nasabah-jk').value || 'Perempuan';
             const nik = document.getElementById('edit-nasabah-nik').value.trim() || '-';
-            const rt = document.getElementById('edit-nasabah-rt').value;
-            const rw = document.getElementById('edit-nasabah-rw').value.trim() || 'RW 12';
+            const rt = document.getElementById('edit-nasabah-rt').value.trim() || 'RT 01';
+            const rw = document.getElementById('edit-nasabah-rw').value.trim() || 'RW 02';
             const hp = document.getElementById('edit-nasabah-hp').value.trim();
             const alamat = document.getElementById('edit-nasabah-alamat').value.trim();
 
