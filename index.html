@@ -1103,7 +1103,7 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="tarikDataDariSpreadsheet()" class="px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-bold">
+                        <button type="button" onclick="tarikDataDariSpreadsheet(true)" class="px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-bold">
                             Tarik Data Sheet
                         </button>
                         <button type="button" onclick="sinkronkanKeSpreadsheet(true)" class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold">
@@ -1717,7 +1717,7 @@
             closeModal('modal-spreadsheet-config');
             showToast('Pengaturan koneksi Google Spreadsheet & logo berhasil disimpan!');
             if (scriptUrl) {
-                tarikDataDariSpreadsheet();
+                tarikDataDariSpreadsheet(true);
             }
         }
 
@@ -1820,7 +1820,7 @@
             return lines.map(line => line.split('\t').map(cell => cell.trim()));
         }
 
-        async function tarikDataDariSpreadsheet() {
+        async function tarikDataDariSpreadsheet(forceOverwrite = false) {
             const scriptUrl = appState.sheetConfig && appState.sheetConfig.appsScriptUrl;
             const tsvUrl = (appState.sheetConfig && appState.sheetConfig.tsvUrl) || DEFAULT_TSV_URL;
 
@@ -1833,7 +1833,7 @@
                         const json = await res.json();
                         if (json && json.ok && json.data) {
                             const d = json.data;
-                            if (Array.isArray(d.nasabah) && d.nasabah.length > 0) appState.nasabah = d.nasabah;
+                            if (Array.isArray(d.nasabah) && (forceOverwrite || d.nasabah.length > 0)) appState.nasabah = d.nasabah;
                             if (d.hargaPerBulan && Object.keys(d.hargaPerBulan).length > 0) {
                                 appState.hargaPerBulan = d.hargaPerBulan;
                                 const extraYears = Object.keys(d.hargaPerBulan)
@@ -1841,7 +1841,7 @@
                                     .filter(y => !isNaN(y));
                                 namaBulanMap = buildNamaBulanMap(new Date().getFullYear(), extraYears);
                             }
-                            if (Array.isArray(d.penimbangan) && d.penimbangan.length > 0) {
+                            if (Array.isArray(d.penimbangan) && (forceOverwrite || d.penimbangan.length > 0)) {
                                 appState.penimbangan = d.penimbangan.map(p => {
                                     const tglNorm = normalizeDateString(p.tanggal);
                                     const blnNorm = normalizeMonthString(p.bulan, tglNorm);
@@ -1869,7 +1869,7 @@
                                     };
                                 });
                             }
-                            if (Array.isArray(d.penarikan) && d.penarikan.length > 0) {
+                            if (Array.isArray(d.penarikan) && (forceOverwrite || d.penarikan.length > 0)) {
                                 appState.penarikan = d.penarikan.map(t => ({
                                     ...t,
                                     tanggal: normalizeDateString(t.tanggal),
@@ -3602,8 +3602,25 @@
             const hp = document.getElementById('baru-hp').value.trim();
             const alamat = document.getElementById('baru-alamat').value.trim();
 
-            const nextNum = String(appState.nasabah.length + 1).padStart(3, '0');
-            const newId = `BS-2026-${nextNum}`;
+            const activeYear = new Date().getFullYear();
+            let maxSeq = 0;
+            appState.nasabah.forEach(n => {
+                const match = String(n.id || '').match(/(\d+)$/);
+                if (match) {
+                    const num = parseInt(match[1], 10);
+                    if (!isNaN(num) && num > maxSeq) maxSeq = num;
+                }
+            });
+            let nextSeq = maxSeq + 1;
+            let newId = `BS-${activeYear}-${String(nextSeq).padStart(3, '0')}`;
+            while (
+                appState.nasabah.some(n => n.id === newId) ||
+                appState.penimbangan.some(p => p.nasabahId === newId) ||
+                appState.penarikan.some(t => t.nasabahId === newId)
+            ) {
+                nextSeq += 1;
+                newId = `BS-${activeYear}-${String(nextSeq).padStart(3, '0')}`;
+            }
 
             appState.nasabah.push({ id: newId, nama, rt, alamat, hp: hp || '-' });
             saveState(appState, true);
@@ -3881,11 +3898,13 @@
 
             const namaTerhapus = appState.nasabah[idx].nama;
             appState.nasabah.splice(idx, 1);
+            appState.penimbangan = appState.penimbangan.filter(p => p.nasabahId !== nasabahId);
+            appState.penarikan = appState.penarikan.filter(t => t.nasabahId !== nasabahId);
 
             saveState(appState, true);
             closeModal('modal-hapus-nasabah');
             refreshAllUI(false);
-            showToast(`Data nasabah "${namaTerhapus}" berhasil dihapus.`);
+            showToast(`Data nasabah "${namaTerhapus}" beserta riwayat transaksinya berhasil dihapus.`);
         }
 
         function openModal(id) {
