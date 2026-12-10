@@ -875,6 +875,19 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Kelamin</label>
+                        <select id="baru-jk" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                            <option value="Perempuan">Perempuan</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">NIK</label>
+                        <input type="text" id="baru-nik" maxlength="16" placeholder="16 digit NIK (opsional)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-mono text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Wilayah RT</label>
                         <select id="baru-rt" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                             <option value="RT 01">RT 01</option>
@@ -882,6 +895,10 @@
                             <option value="RT 03">RT 03</option>
                             <option value="RT 04">RT 04</option>
                         </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">RW</label>
+                        <input type="text" id="baru-rw" value="RW 12" placeholder="RW 12" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. HP / WA</label>
@@ -925,6 +942,19 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Kelamin</label>
+                        <select id="edit-nasabah-jk" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                            <option value="Perempuan">Perempuan</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">NIK</label>
+                        <input type="text" id="edit-nasabah-nik" maxlength="16" placeholder="16 digit NIK" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-mono text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Wilayah RT</label>
                         <select id="edit-nasabah-rt" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                             <option value="RT 01">RT 01</option>
@@ -932,6 +962,10 @@
                             <option value="RT 03">RT 03</option>
                             <option value="RT 04">RT 04</option>
                         </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">RW</label>
+                        <input type="text" id="edit-nasabah-rw" placeholder="RW 12" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. HP / WA</label>
@@ -1311,12 +1345,12 @@
                     lastStatus: 'Web App Terkonfigurasi'
                 },
                 nasabah: [
-                    { id: 'BS-2026-001', nama: 'Ibu Siti Rahmawati', rt: 'RT 01', alamat: 'Jl. Kenanga No. 12', hp: '0812-3456-7890' },
-                    { id: 'BS-2026-002', nama: 'Bapak Budi Santoso', rt: 'RT 02', alamat: 'Jl. Melati Blok B4', hp: '0813-9876-5432' },
-                    { id: 'BS-2026-003', nama: 'Ibu Sri Wahyuni', rt: 'RT 01', alamat: 'Jl. Kenanga No. 05', hp: '0857-1122-3344' },
-                    { id: 'BS-2026-004', nama: 'Bapak Ahmad Hidayat', rt: 'RT 03', alamat: 'Jl. Mawar Raya No. 21', hp: '0821-5566-7788' },
-                    { id: 'BS-2026-005', nama: 'Ibu Ratna Dewi', rt: 'RT 04', alamat: 'Jl. Anggrek No. 08', hp: '0819-4433-2211' },
-                    { id: 'BS-2026-006', nama: 'Bapak Hendra Wijaya', rt: 'RT 02', alamat: 'Jl. Melati Blok A2', hp: '0812-9988-7766' }
+                    { id: 'BS-2026-001', nama: 'Ibu Siti Rahmawati', jenisKelamin: 'Perempuan', nik: '-', rt: 'RT 01', rw: 'RW 12', alamat: 'Jl. Kenanga No. 12', hp: '0812-3456-7890' },
+                    { id: 'BS-2026-002', nama: 'Bapak Budi Santoso', jenisKelamin: 'Laki-laki', nik: '-', rt: 'RT 02', rw: 'RW 12', alamat: 'Jl. Melati Blok B4', hp: '0813-9876-5432' },
+                    { id: 'BS-2026-003', nama: 'Ibu Sri Wahyuni', jenisKelamin: 'Perempuan', nik: '-', rt: 'RT 01', rw: 'RW 12', alamat: 'Jl. Kenanga No. 05', hp: '0857-1122-3344' },
+                    { id: 'BS-2026-004', nama: 'Bapak Ahmad Hidayat', jenisKelamin: 'Laki-laki', nik: '-', rt: 'RT 03', rw: 'RW 12', alamat: 'Jl. Mawar Raya No. 21', hp: '0821-5566-7788' },
+                    { id: 'BS-2026-005', nama: 'Ibu Ratna Dewi', jenisKelamin: 'Perempuan', nik: '-', rt: 'RT 04', rw: 'RW 12', alamat: 'Jl. Anggrek No. 08', hp: '0819-4433-2211' },
+                    { id: 'BS-2026-006', nama: 'Bapak Hendra Wijaya', jenisKelamin: 'Laki-laki', nik: '-', rt: 'RT 02', rw: 'RW 12', alamat: 'Jl. Melati Blok A2', hp: '0812-9988-7766' }
                 ],
                 hargaPerBulan,
                 penimbangan: [
@@ -3459,7 +3493,10 @@
             if (totalSaldoEl) totalSaldoEl.textContent = formatRupiah(totalSaldoSemuaNasabah);
 
             const filtered = appState.nasabah.filter(n => {
-                const matchText = n.nama.toLowerCase().includes(keyword) || n.id.toLowerCase().includes(keyword) || n.alamat.toLowerCase().includes(keyword) || n.rt.toLowerCase().includes(keyword);
+                const jkText = String(n.jenisKelamin || '').toLowerCase();
+                const nikText = String(n.nik || '').toLowerCase();
+                const rwText = String(n.rw || '').toLowerCase();
+                const matchText = n.nama.toLowerCase().includes(keyword) || n.id.toLowerCase().includes(keyword) || n.alamat.toLowerCase().includes(keyword) || n.rt.toLowerCase().includes(keyword) || rwText.includes(keyword) || jkText.includes(keyword) || nikText.includes(keyword);
                 const hadir = isNasabahHadirBulanIni(n.id);
                 const matchKehadiran =
                     filterKehadiran === 'ALL' ||
@@ -3479,6 +3516,10 @@
                     const statusBadge = hadir
                         ? `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">Hadir Bulan Ini</span>`
                         : `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">Tidak Hadir</span>`;
+                    const rwLabel = n.rw ? `/${n.rw}` : '';
+                    const jkLabel = n.jenisKelamin || '-';
+                    const nikLabel = (n.nik && n.nik !== '-') ? ` • NIK: ${n.nik}` : '';
+                    const hpLabel = (n.hp && n.hp !== '-') ? ` • HP: ${n.hp}` : '';
                     const adminActionBtns = canManageNasabah ? `
                         <button type="button" onclick="openEditNasabah('${n.id}')" title="Edit data nasabah" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 border border-amber-200/80 dark:border-amber-800 rounded-lg transition-colors">
                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -3494,7 +3535,7 @@
                             <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">${n.id}</td>
                             <td class="py-3.5 px-4">
                                 <div class="font-bold text-slate-800 dark:text-white flex flex-wrap items-center">${n.nama}${statusBadge}</div>
-                                <div class="text-[11px] text-slate-500 dark:text-slate-400">${n.rt} • ${n.alamat}</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">${jkLabel}${nikLabel} • ${n.rt}${rwLabel} • ${n.alamat}${hpLabel}</div>
                             </td>
                             <td class="py-3.5 px-4 text-right font-medium text-slate-700 dark:text-slate-200">${formatBerat(stat.totalBerat)} kg</td>
                             <td class="py-3.5 px-4 text-right font-semibold text-slate-700 dark:text-slate-200">${formatRupiah(stat.totalBruto)}</td>
@@ -3527,8 +3568,8 @@
             const stat = getStatistikNasabah(nasabahId);
             document.getElementById('modal-riwayat-id').textContent = nasabah.id;
             document.getElementById('modal-riwayat-nama').textContent = nasabah.nama;
-            document.getElementById('modal-riwayat-alamat').textContent = `${nasabah.rt} • ${nasabah.alamat} • HP: ${nasabah.hp || '-'}`;
-
+            const rwInfo = nasabah.rw ? `/${nasabah.rw}` : '';
+            document.getElementById('modal-riwayat-alamat').textContent = `JK: ${nasabah.jenisKelamin || '-'} • NIK: ${nasabah.nik || '-'} • ${nasabah.rt}${rwInfo} • ${nasabah.alamat} • HP: ${nasabah.hp || '-'}`;
             document.getElementById('modal-riwayat-berat').textContent = `${formatBerat(stat.totalBerat)} kg`;
             document.getElementById('modal-riwayat-masuk').textContent = formatRupiah(stat.totalTabunganMasuk70);
             document.getElementById('modal-riwayat-tarik').textContent = formatRupiah(stat.totalPenarikan);
@@ -3598,34 +3639,54 @@
                 return;
             }
             const nama = document.getElementById('baru-nama').value.trim();
+            const jenisKelamin = document.getElementById('baru-jk').value || 'Perempuan';
+            const nik = document.getElementById('baru-nik').value.trim() || '-';
             const rt = document.getElementById('baru-rt').value;
+            const rw = document.getElementById('baru-rw').value.trim() || 'RW 12';
             const hp = document.getElementById('baru-hp').value.trim();
             const alamat = document.getElementById('baru-alamat').value.trim();
 
             const activeYear = new Date().getFullYear();
             let maxSeq = 0;
-            appState.nasabah.forEach(n => {
-                const match = String(n.id || '').match(/(\d+)$/);
-                if (match) {
-                    const num = parseInt(match[1], 10);
+
+            // Kumpulkan semua ID yang sudah pernah ada di nasabah, penimbangan, maupun penarikan
+            const existingIds = new Set([
+                ...appState.nasabah.map(n => String(n.id || '')),
+                ...appState.penimbangan.map(p => String(p.nasabahId || '')),
+                ...appState.penarikan.map(t => String(t.nasabahId || ''))
+            ]);
+
+            existingIds.forEach(idStr => {
+                // Cocokkan format baru BS.RPM/34.71.01/YYYY/NNNN maupun format lama dengan angka di akhir
+                const newFormatMatch = idStr.match(/^BS\.RPM\/34\.71\.01\/\d{4}\/(\d+)$/);
+                if (newFormatMatch) {
+                    const num = parseInt(newFormatMatch[1], 10);
+                    if (!isNaN(num) && num > maxSeq) maxSeq = num;
+                    return;
+                }
+                const legacyMatch = idStr.match(/(\d+)$/);
+                if (legacyMatch) {
+                    const num = parseInt(legacyMatch[1], 10);
                     if (!isNaN(num) && num > maxSeq) maxSeq = num;
                 }
             });
+
             let nextSeq = maxSeq + 1;
-            let newId = `BS-${activeYear}-${String(nextSeq).padStart(3, '0')}`;
-            while (
-                appState.nasabah.some(n => n.id === newId) ||
-                appState.penimbangan.some(p => p.nasabahId === newId) ||
-                appState.penarikan.some(t => t.nasabahId === newId)
-            ) {
+            const formatNomorInduk = (seq) => `BS.RPM/34.71.01/${activeYear}/${String(seq).padStart(4, '0')}`;
+            let newId = formatNomorInduk(nextSeq);
+
+            while (existingIds.has(newId)) {
                 nextSeq += 1;
-                newId = `BS-${activeYear}-${String(nextSeq).padStart(3, '0')}`;
+                newId = formatNomorInduk(nextSeq);
             }
 
-            appState.nasabah.push({ id: newId, nama, rt, alamat, hp: hp || '-' });
+            appState.nasabah.push({ id: newId, nama, jenisKelamin, nik, rt, rw, alamat, hp: hp || '-' });
             saveState(appState, true);
 
             document.getElementById('baru-nama').value = '';
+            document.getElementById('baru-jk').value = 'Perempuan';
+            document.getElementById('baru-nik').value = '';
+            document.getElementById('baru-rw').value = 'RW 12';
             document.getElementById('baru-hp').value = '';
             document.getElementById('baru-alamat').value = '';
 
@@ -3646,7 +3707,10 @@
             document.getElementById('edit-nasabah-id').value = nasabah.id;
             document.getElementById('edit-nasabah-id-display').value = nasabah.id;
             document.getElementById('edit-nasabah-nama').value = nasabah.nama || '';
+            document.getElementById('edit-nasabah-jk').value = nasabah.jenisKelamin || 'Perempuan';
+            document.getElementById('edit-nasabah-nik').value = (nasabah.nik && nasabah.nik !== '-') ? nasabah.nik : '';
             document.getElementById('edit-nasabah-rt').value = nasabah.rt || 'RT 01';
+            document.getElementById('edit-nasabah-rw').value = (nasabah.rw && nasabah.rw !== '-') ? nasabah.rw : 'RW 12';
             document.getElementById('edit-nasabah-hp').value = (nasabah.hp && nasabah.hp !== '-') ? nasabah.hp : '';
             document.getElementById('edit-nasabah-alamat').value = nasabah.alamat || '';
 
@@ -3662,7 +3726,10 @@
             const oldNasabahId = document.getElementById('edit-nasabah-id').value;
             const newNasabahId = document.getElementById('edit-nasabah-id-display').value.trim();
             const nama = document.getElementById('edit-nasabah-nama').value.trim();
+            const jenisKelamin = document.getElementById('edit-nasabah-jk').value || 'Perempuan';
+            const nik = document.getElementById('edit-nasabah-nik').value.trim() || '-';
             const rt = document.getElementById('edit-nasabah-rt').value;
+            const rw = document.getElementById('edit-nasabah-rw').value.trim() || 'RW 12';
             const hp = document.getElementById('edit-nasabah-hp').value.trim();
             const alamat = document.getElementById('edit-nasabah-alamat').value.trim();
 
@@ -3690,7 +3757,10 @@
             }
 
             target.nama = nama;
+            target.jenisKelamin = jenisKelamin;
+            target.nik = nik;
             target.rt = rt;
+            target.rw = rw;
             target.hp = hp || '-';
             target.alamat = alamat;
 
