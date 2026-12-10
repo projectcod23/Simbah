@@ -594,7 +594,7 @@
         <!-- TAB 3: REKAPAN BULANAN & BUKU BESAR                                   -->
         <!-- ===================================================================== -->
         <div id="tab-panel-rekapan" class="main-tab-panel hidden space-y-6 fade-in">
-            <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
+            <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
                 <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 p-1.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
                     <button type="button" id="subtab-rekapan-trx" onclick="switchRekapanSubtab('transaksi')" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-2xs transition-all">
                         a) Rekapan Penimbangan Bulanan
@@ -607,7 +607,12 @@
                     </button>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3 py-1.5 gap-1.5 shadow-2xs">
+                        <i data-lucide="calendar-range" class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0"></i>
+                        <label for="filter-bulan-semua-rekapan" class="text-xs font-bold text-emerald-800 dark:text-emerald-300 whitespace-nowrap">Filter Hasil Rekapan:</label>
+                        <select id="filter-bulan-semua-rekapan" onchange="gantiFilterBulanSemuaRekapan()" class="bg-transparent text-xs sm:text-sm font-extrabold text-emerald-900 dark:text-emerald-200 focus:outline-none cursor-pointer pr-1"></select>
+                    </div>
                     <button type="button" onclick="downloadRekapanPDF()" id="btn-unduh-pdf-rekapan" title="Khusus Admin Simbah: Unduh rekapan aktif ke format PDF" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-sm shadow-emerald-600/20 transition-all">
                         <i data-lucide="file-down" class="w-4 h-4"></i>
                         Unduh PDF
@@ -618,6 +623,40 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Ringkasan Cepat Semua Rekapan Sesuai Filter Bulan -->
+            <section id="ringkasan-filter-semua-rekapan" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 no-print">
+                <div class="surface-card rounded-2xl p-3.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Periode Rekapan</p>
+                    <p id="rek-summary-periode" class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 mt-1 truncate">-</p>
+                    <p id="rek-summary-trx" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">0 penimbangan</p>
+                </div>
+                <div class="surface-card rounded-2xl p-3.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Berat</p>
+                    <p id="rek-summary-berat" class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-white mt-1">0,0 kg</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Akumulasi filter</p>
+                </div>
+                <div class="surface-card rounded-2xl p-3.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Nilai Bruto (100%)</p>
+                    <p id="rek-summary-bruto" class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-white mt-1">Rp 0</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Total penjualan</p>
+                </div>
+                <div class="surface-card rounded-2xl p-3.5 border-l-4 border-l-emerald-500">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Hak Nasabah (70%)</p>
+                    <p id="rek-summary-70" class="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">Rp 0</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tabungan warga</p>
+                </div>
+                <div class="surface-card rounded-2xl p-3.5 border-l-4 border-l-amber-500">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">Pengelola (20%)</p>
+                    <p id="rek-summary-20" class="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 mt-1">Rp 0</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Operasional</p>
+                </div>
+                <div class="surface-card rounded-2xl p-3.5 border-l-4 border-l-sky-500">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">Kas RT (10%)</p>
+                    <p id="rek-summary-10" class="text-sm sm:text-base font-extrabold text-sky-600 dark:text-sky-400 mt-1">Rp 0</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Kas lingkungan</p>
+                </div>
+            </section>
 
             <!-- Bagian A -->
             <section id="view-rekapan-transaksi" class="surface-card rounded-3xl overflow-hidden print-full">
@@ -726,13 +765,14 @@
                         <thead>
                             <tr class="bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200/80 dark:border-slate-700 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 <th class="py-3.5 px-4">ID Nasabah</th>
-                                <th class="py-3.5 px-4">Nama & Wilayah</th>
+                                <th class="py-3.5 px-4">Nama Lengkap</th>
+                                <th class="py-3.5 px-4 text-center">Kehadiran</th>
                                 <th class="py-3.5 px-4 text-right">Total Berat</th>
                                 <th class="py-3.5 px-4 text-right">Setor Bruto (100%)</th>
                                 <th class="py-3.5 px-4 text-right text-emerald-700 dark:text-emerald-400">Hak Nasabah (70%)</th>
                                 <th class="py-3.5 px-4 text-right text-amber-700 dark:text-amber-400">Total Penarikan</th>
                                 <th class="py-3.5 px-4 text-right">Saldo Akhir</th>
-                                <th class="py-3.5 px-4 text-center no-print">Riwayat</th>
+                                <th class="py-3.5 px-4 text-center no-print">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="tbody-nasabah" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
@@ -852,6 +892,52 @@
             </div>
 
             <div id="modal-riwayat-list" class="space-y-2.5"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 1B: Detail Identitas Nasabah -->
+    <div id="modal-detail-nasabah" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in border border-slate-200 dark:border-slate-800">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-950/60 px-2 py-0.5 rounded-md">Profil Nasabah</span>
+                    <h3 id="modal-detail-nama" class="text-lg font-extrabold text-slate-800 dark:text-white mt-1">Nama Nasabah</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-detail-nasabah')" class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200/80 dark:border-slate-700 space-y-2.5 text-xs sm:text-sm">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
+                    <span class="text-slate-500 dark:text-slate-400">No. ID</span>
+                    <span id="modal-detail-id" class="font-mono font-bold text-slate-800 dark:text-slate-100">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
+                    <span class="text-slate-500 dark:text-slate-400">Jenis Kelamin</span>
+                    <span id="modal-detail-jk" class="font-semibold text-slate-800 dark:text-slate-100">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
+                    <span class="text-slate-500 dark:text-slate-400">NIK</span>
+                    <span id="modal-detail-nik" class="font-mono font-semibold text-slate-800 dark:text-slate-100">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
+                    <span class="text-slate-500 dark:text-slate-400">RT / RW</span>
+                    <span id="modal-detail-rtrw" class="font-semibold text-slate-800 dark:text-slate-100">-</span>
+                </div>
+                <div class="flex items-start justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
+                    <span class="text-slate-500 dark:text-slate-400 shrink-0">Alamat</span>
+                    <span id="modal-detail-alamat" class="font-semibold text-slate-800 dark:text-slate-100 text-right">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-500 dark:text-slate-400">No. HP</span>
+                    <span id="modal-detail-hp" class="font-semibold text-slate-800 dark:text-slate-100">-</span>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="button" onclick="closeModal('modal-detail-nasabah')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-bold text-white transition-colors">Tutup</button>
+            </div>
         </div>
     </div>
 
@@ -1290,366 +1376,110 @@
 
         function populatePeriodeDropdown(selectedValue = null) {
             const selectEl = document.getElementById('periode-bulan');
-            if (!selectEl) return;
-            const currentVal = selectedValue || selectEl.value || (appState && appState.selectedMonth) || getCurrentYearMonth();
+            const filterRekapanEl = document.getElementById('filter-bulan-semua-rekapan');
+            const currentVal = selectedValue || (selectEl && selectEl.value) || (appState && appState.selectedMonth) || getCurrentYearMonth();
             const keys = Object.keys(namaBulanMap).sort();
-            selectEl.innerHTML = keys.map(ym => `<option value="${ym}">${namaBulanMap[ym]}</option>`).join('');
-            if (namaBulanMap[currentVal]) {
-                selectEl.value = currentVal;
-            } else if (keys.length > 0) {
-                selectEl.value = keys[keys.length - 1];
+            const optionsHtml = keys.map(ym => `<option value="${ym}">${namaBulanMap[ym]}</option>`).join('');
+
+            if (selectEl) {
+                selectEl.innerHTML = optionsHtml;
+                if (namaBulanMap[currentVal]) {
+                    selectEl.value = currentVal;
+                } else if (keys.length > 0) {
+                    selectEl.value = keys[keys.length - 1];
+                }
+            }
+
+            if (filterRekapanEl) {
+                const prevFilter = filterRekapanEl.value;
+                filterRekapanEl.innerHTML = `<option value="ALL">Semua Bulan (Akumulasi)</option>${optionsHtml}`;
+                if (prevFilter === 'ALL') {
+                    filterRekapanEl.value = 'ALL';
+                } else if (namaBulanMap[currentVal]) {
+                    filterRekapanEl.value = currentVal;
+                } else if (keys.length > 0) {
+                    filterRekapanEl.value = keys[keys.length - 1];
+                }
             }
         }
 
-        const paletWarnaKategori = ['#10b981', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
-
-        function getDefaultHargaTemplate(variasi = 0) {
-            return [
-                { id: 'KAT-1', nama: 'Plastik (Botol PET / Gelas)', satuan: 'kg', harga: 3500 + variasi },
-                { id: 'KAT-2', nama: 'Kertas / Kardus / Koran', satuan: 'kg', harga: 2500 + variasi },
-                { id: 'KAT-3', nama: 'Logam / Besi / Kaleng', satuan: 'kg', harga: 6000 + (variasi * 2) },
-                { id: 'KAT-4', nama: 'Kaca / Botol Beling', satuan: 'kg', harga: 1500 },
-                { id: 'KAT-5', nama: 'Minyak Jelantah', satuan: 'liter', harga: 8500 }
-            ];
+        function getRekapanMonthFilter() {
+            const el = document.getElementById('filter-bulan-semua-rekapan');
+            return (el && el.value) ? el.value : (appState.selectedMonth || getCurrentYearMonth());
         }
 
-        function createInitialState() {
-            const activeYear = new Date().getFullYear();
-            const defaultMonth = getCurrentYearMonth();
-            namaBulanMap = buildNamaBulanMap(activeYear);
+        function getLabelRekapanFilter() {
+            const val = getRekapanMonthFilter();
+            if (val === 'ALL') return 'Semua Bulan';
+            return namaBulanMap[val] || val;
+        }
 
-            const hargaPerBulan = {};
-            const customHargaFlags = {};
-            Object.keys(namaBulanMap).forEach(ym => {
-                const monthNum = parseInt(ym.split('-')[1], 10);
-                const yearNum = parseInt(ym.split('-')[0], 10);
-                const isAdjusted = (yearNum === 2026 && monthNum >= 10) || (yearNum > 2026);
-                const delta = isAdjusted ? 200 : 0;
-                hargaPerBulan[ym] = getDefaultHargaTemplate(delta);
-                customHargaFlags[ym] = isAdjusted;
+        function getPenimbanganRekapanFiltered() {
+            const filterVal = getRekapanMonthFilter();
+            if (filterVal === 'ALL') {
+                return appState.penimbangan.map(p => ({
+                    ...p,
+                    bulan: normalizeMonthString(p.bulan, p.tanggal)
+                }));
+            }
+            return appState.penimbangan.filter(p => normalizeMonthString(p.bulan, p.tanggal) === filterVal);
+        }
+
+        function isNasabahHadirPadaFilterRekapan(nasabahId) {
+            const filterVal = getRekapanMonthFilter();
+            if (filterVal === 'ALL') {
+                return appState.penimbangan.some(p => p.nasabahId === nasabahId) ||
+                    appState.penarikan.some(t => t.nasabahId === nasabahId);
+            }
+            const hadirTimbang = appState.penimbangan.some(p => p.nasabahId === nasabahId && normalizeMonthString(p.bulan, p.tanggal) === filterVal);
+            const hadirTarik = appState.penarikan.some(t => t.nasabahId === nasabahId && normalizeDateString(t.tanggal).startsWith(filterVal));
+            return hadirTimbang || hadirTarik;
+        }
+
+        function gantiFilterBulanSemuaRekapan() {
+            const filterVal = getRekapanMonthFilter();
+            if (filterVal !== 'ALL' && namaBulanMap[filterVal]) {
+                appState.selectedMonth = filterVal;
+                const periodeSelect = document.getElementById('periode-bulan');
+                if (periodeSelect) periodeSelect.value = filterVal;
+                ensureYearInPeriodMap(filterVal);
+                saveState(appState, false);
+                syncTanggalInputDenganPeriode();
+            }
+            updateRingkasanFilterRekapan();
+            renderTabelRekapanBulanan();
+            renderTabelRekapanKategori();
+            renderTableNasabah();
+            refreshIcons();
+            showToast(`Menampilkan hasil semua rekapan: ${getLabelRekapanFilter()}`);
+        }
+
+        function updateRingkasanFilterRekapan() {
+            const list = getPenimbanganRekapanFiltered();
+            let berat = 0, bruto = 0, n70 = 0, p20 = 0, rt10 = 0;
+            list.forEach(p => {
+                berat += Number(p.totalBerat || 0);
+                bruto += Number(p.totalBruto || 0);
+                n70 += Number(p.hakNasabah || 0);
+                p20 += Number(p.hakPengelola || 0);
+                rt10 += Number(p.hakKasRT || 0);
             });
 
-            return {
-                activeTab: 'dashboard',
-                activeRole: 'warga',
-                adminUser: null,
-                selectedMonth: namaBulanMap[defaultMonth] ? defaultMonth : `${activeYear}-12`,
-                customHargaFlags,
-                sheetConfig: {
-                    appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
-                    tsvUrl: DEFAULT_TSV_URL,
-                    csvUrl: DEFAULT_CSV_URL,
-                    logoUrl: DEFAULT_LOGO_PRIMARY_URL,
-                    autoSync: true,
-                    lastSync: null,
-                    lastStatus: 'Web App Terkonfigurasi'
-                },
-                nasabah: [
-                    { id: 'BS-2026-001', nama: 'Ibu Siti Rahmawati', jenisKelamin: 'Perempuan', nik: '-', rt: 'RT 01', rw: 'RW 12', alamat: 'Jl. Kenanga No. 12', hp: '0812-3456-7890' },
-                    { id: 'BS-2026-002', nama: 'Bapak Budi Santoso', jenisKelamin: 'Laki-laki', nik: '-', rt: 'RT 02', rw: 'RW 12', alamat: 'Jl. Melati Blok B4', hp: '0813-9876-5432' },
-                    { id: 'BS-2026-003', nama: 'Ibu Sri Wahyuni', jenisKelamin: 'Perempuan', nik: '-', rt: 'RT 01', rw: 'RW 12', alamat: 'Jl. Kenanga No. 05', hp: '0857-1122-3344' },
-                    { id: 'BS-2026-004', nama: 'Bapak Ahmad Hidayat', jenisKelamin: 'Laki-laki', nik: '-', rt: 'RT 03', rw: 'RW 12', alamat: 'Jl. Mawar Raya No. 21', hp: '0821-5566-7788' },
-                    { id: 'BS-2026-005', nama: 'Ibu Ratna Dewi', jenisKelamin: 'Perempuan', nik: '-', rt: 'RT 04', rw: 'RW 12', alamat: 'Jl. Anggrek No. 08', hp: '0819-4433-2211' },
-                    { id: 'BS-2026-006', nama: 'Bapak Hendra Wijaya', jenisKelamin: 'Laki-laki', nik: '-', rt: 'RT 02', rw: 'RW 12', alamat: 'Jl. Melati Blok A2', hp: '0812-9988-7766' }
-                ],
-                hargaPerBulan,
-                penimbangan: [
-                    {
-                        id: 'TMB-202609-01', bulan: '2026-09', tanggal: '2026-09-14', nasabahId: 'BS-2026-001',
-                        items: [
-                            { nama: 'Plastik (Botol PET / Gelas)', satuan: 'kg', berat: 12.0, harga: 3500, subtotal: 42000 },
-                            { nama: 'Kertas / Kardus / Koran', satuan: 'kg', berat: 15.0, harga: 2500, subtotal: 37500 }
-                        ],
-                        totalBerat: 27.0, totalBruto: 79500, hakNasabah: 55650, hakPengelola: 15900, hakKasRT: 7950
-                    },
-                    {
-                        id: 'TMB-202610-01', bulan: '2026-10', tanggal: '2026-10-11', nasabahId: 'BS-2026-002',
-                        items: [
-                            { nama: 'Logam / Besi / Kaleng', satuan: 'kg', berat: 14.5, harga: 6400, subtotal: 92800 },
-                            { nama: 'Kaca / Botol Beling', satuan: 'kg', berat: 10.0, harga: 1500, subtotal: 15000 }
-                        ],
-                        totalBerat: 24.5, totalBruto: 107800, hakNasabah: 75460, hakPengelola: 21560, hakKasRT: 10780
-                    },
-                    {
-                        id: 'TMB-202610-02', bulan: '2026-10', tanggal: '2026-10-12', nasabahId: 'BS-2026-003',
-                        items: [
-                            { nama: 'Plastik (Botol PET / Gelas)', satuan: 'kg', berat: 18.0, harga: 3700, subtotal: 66600 }
-                        ],
-                        totalBerat: 18.0, totalBruto: 66600, hakNasabah: 46620, hakPengelola: 13320, hakKasRT: 6660
-                    },
-                    {
-                        id: 'TMB-202611-01', bulan: '2026-11', tanggal: '2026-11-15', nasabahId: 'BS-2026-004',
-                        items: [
-                            { nama: 'Minyak Jelantah', satuan: 'liter', berat: 8.0, harga: 8500, subtotal: 68000 },
-                            { nama: 'Kertas / Kardus / Koran', satuan: 'kg', berat: 20.0, harga: 2700, subtotal: 54000 }
-                        ],
-                        totalBerat: 28.0, totalBruto: 122000, hakNasabah: 85400, hakPengelola: 24400, hakKasRT: 12200
-                    },
-                    {
-                        id: 'TMB-202611-02', bulan: '2026-11', tanggal: '2026-11-16', nasabahId: 'BS-2026-005',
-                        items: [
-                            { nama: 'Plastik (Botol PET / Gelas)', satuan: 'kg', berat: 16.5, harga: 3700, subtotal: 61050 }
-                        ],
-                        totalBerat: 16.5, totalBruto: 61050, hakNasabah: 42735, hakPengelola: 12210, hakKasRT: 6105
-                    },
-                    {
-                        id: 'TMB-202612-01', bulan: '2026-12', tanggal: '2026-12-05', nasabahId: 'BS-2026-001',
-                        items: [
-                            { nama: 'Plastik (Botol PET / Gelas)', satuan: 'kg', berat: 14.0, harga: 3700, subtotal: 51800 },
-                            { nama: 'Logam / Besi / Kaleng', satuan: 'kg', berat: 6.5, harga: 6400, subtotal: 41600 }
-                        ],
-                        totalBerat: 20.5, totalBruto: 93400, hakNasabah: 65380, hakPengelola: 18680, hakKasRT: 9340
-                    },
-                    {
-                        id: 'TMB-202612-02', bulan: '2026-12', tanggal: '2026-12-06', nasabahId: 'BS-2026-002',
-                        items: [
-                            { nama: 'Kertas / Kardus / Koran', satuan: 'kg', berat: 24.0, harga: 2700, subtotal: 64800 },
-                            { nama: 'Minyak Jelantah', satuan: 'liter', berat: 4.0, harga: 8500, subtotal: 34000 }
-                        ],
-                        totalBerat: 28.0, totalBruto: 98800, hakNasabah: 69160, hakPengelola: 19760, hakKasRT: 9880
-                    },
-                    {
-                        id: 'TMB-202612-03', bulan: '2026-12', tanggal: '2026-12-08', nasabahId: 'BS-2026-006',
-                        items: [
-                            { nama: 'Plastik (Botol PET / Gelas)', satuan: 'kg', berat: 15.0, harga: 3700, subtotal: 55500 },
-                            { nama: 'Kaca / Botol Beling', satuan: 'kg', berat: 12.0, harga: 1500, subtotal: 18000 }
-                        ],
-                        totalBerat: 27.0, totalBruto: 73500, hakNasabah: 51450, hakPengelola: 14700, hakKasRT: 7350
-                    }
-                ],
-                penarikan: [
-                    { id: 'TRK-001', nasabahId: 'BS-2026-002', tanggal: '2026-11-20', nominal: 50000, keterangan: 'Pencairan tabungan tunai' },
-                    { id: 'TRK-002', nasabahId: 'BS-2026-001', tanggal: '2026-12-02', nominal: 40000, keterangan: 'Penarikan tunai bulanan' }
-                ]
-            };
-        }
+            const elPeriode = document.getElementById('rek-summary-periode');
+            const elTrx = document.getElementById('rek-summary-trx');
+            const elBerat = document.getElementById('rek-summary-berat');
+            const elBruto = document.getElementById('rek-summary-bruto');
+            const el70 = document.getElementById('rek-summary-70');
+            const el20 = document.getElementById('rek-summary-20');
+            const el10 = document.getElementById('rek-summary-10');
 
-        function normalizeDateString(val) {
-            if (!val) return '';
-            if (val instanceof Date && !isNaN(val.getTime())) {
-                return val.toISOString().split('T')[0];
-            }
-            const str = String(val).trim();
-            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-                return str.slice(0, 10);
-            }
-            const parsed = new Date(str);
-            if (!isNaN(parsed.getTime())) {
-                return parsed.toISOString().split('T')[0];
-            }
-            return str;
-        }
-
-        function normalizeMonthString(val, fallbackDate = '') {
-            if (val && typeof val === 'string' && /^\d{4}-\d{2}$/.test(val.trim())) {
-                return val.trim();
-            }
-            const normDate = normalizeDateString(val || fallbackDate);
-            if (/^\d{4}-\d{2}-\d{2}$/.test(normDate)) {
-                return normDate.slice(0, 7);
-            }
-            return getCurrentYearMonth();
-        }
-
-        let appState = loadState();
-        let chartKomposisiJenisInstance = null;
-        let chartTrenBagiHasilInstance = null;
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && parsed.nasabah && parsed.hargaPerBulan) {
-                        const extraYears = [];
-                        Object.keys(parsed.hargaPerBulan).forEach(ym => {
-                            const yr = parseInt(String(ym).split('-')[0], 10);
-                            if (!isNaN(yr)) extraYears.push(yr);
-                        });
-                        if (parsed.selectedMonth) {
-                            const yr = parseInt(String(parsed.selectedMonth).split('-')[0], 10);
-                            if (!isNaN(yr)) extraYears.push(yr);
-                        }
-                        namaBulanMap = buildNamaBulanMap(new Date().getFullYear(), extraYears);
-
-                        if (!parsed.customHargaFlags) parsed.customHargaFlags = {};
-                        if (!parsed.activeTab) parsed.activeTab = 'dashboard';
-                        if (!parsed.activeRole) parsed.activeRole = 'warga';
-                        if (!parsed.selectedMonth || !namaBulanMap[parsed.selectedMonth]) {
-                            const curYM = getCurrentYearMonth();
-                            parsed.selectedMonth = namaBulanMap[curYM] ? curYM : Object.keys(namaBulanMap).sort().pop();
-                        }
-                        if (Array.isArray(parsed.penimbangan)) {
-                            parsed.penimbangan = parsed.penimbangan.map(p => {
-                                const tanggalNorm = normalizeDateString(p.tanggal);
-                                const bulanNorm = normalizeMonthString(p.bulan, tanggalNorm);
-                                const itemsNorm = Array.isArray(p.items) ? p.items.map(it => {
-                                    const beratNum = Number(it.berat || 0);
-                                    const hargaNum = Number(it.harga || 0);
-                                    const subNum = it.subtotal != null ? Number(it.subtotal) : Math.round(beratNum * hargaNum);
-                                    return {
-                                        nama: String(it.nama || 'Jenis Sampah'),
-                                        satuan: String(it.satuan || 'kg'),
-                                        berat: beratNum,
-                                        harga: hargaNum,
-                                        subtotal: subNum
-                                    };
-                                }) : [];
-                                return {
-                                    ...p,
-                                    tanggal: tanggalNorm,
-                                    bulan: bulanNorm,
-                                    items: itemsNorm,
-                                    totalBerat: Number(p.totalBerat || 0),
-                                    totalBruto: Number(p.totalBruto || 0),
-                                    hakNasabah: Number(p.hakNasabah || 0),
-                                    hakPengelola: Number(p.hakPengelola || 0),
-                                    hakKasRT: Number(p.hakKasRT || 0)
-                                };
-                            });
-                        }
-                        if (Array.isArray(parsed.penarikan)) {
-                            parsed.penarikan = parsed.penarikan.map(t => ({
-                                ...t,
-                                tanggal: normalizeDateString(t.tanggal),
-                                nominal: Number(t.nominal || 0)
-                            }));
-                        }
-                        if (!parsed.sheetConfig) {
-                            parsed.sheetConfig = {
-                                appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
-                                tsvUrl: DEFAULT_TSV_URL,
-                                csvUrl: DEFAULT_CSV_URL,
-                                logoUrl: DEFAULT_LOGO_PRIMARY_URL,
-                                autoSync: true,
-                                lastSync: null,
-                                lastStatus: 'Web App Terkonfigurasi'
-                            };
-                        } else {
-                            if (!parsed.sheetConfig.appsScriptUrl) parsed.sheetConfig.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
-                            if (!parsed.sheetConfig.tsvUrl) parsed.sheetConfig.tsvUrl = DEFAULT_TSV_URL;
-                            if (!parsed.sheetConfig.csvUrl) parsed.sheetConfig.csvUrl = DEFAULT_CSV_URL;
-                            if (!parsed.sheetConfig.logoUrl) parsed.sheetConfig.logoUrl = DEFAULT_LOGO_PRIMARY_URL;
-                        }
-                        return parsed;
-                    }
-                }
-            } catch (err) {
-                console.error('Gagal memuat localStorage:', err);
-            }
-            const init = createInitialState();
-            saveState(init, false);
-            return init;
-        }
-
-        function saveState(stateToSave = appState, triggerSync = false) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
-            } catch (err) {
-                console.error('Gagal menyimpan ke localStorage:', err);
-            }
-            if (triggerSync && stateToSave.sheetConfig && stateToSave.sheetConfig.autoSync && stateToSave.sheetConfig.appsScriptUrl) {
-                sinkronkanKeSpreadsheet(false);
-            }
-        }
-
-        function refreshIcons() {
-            try {
-                if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                    window.lucide.createIcons();
-                }
-            } catch (e) {}
-        }
-
-        // ==========================================
-        // MODE MALAM / TERANG
-        // ==========================================
-        function applyThemeMode(mode) {
-            const isDark = mode === 'dark';
-            document.documentElement.classList.toggle('dark', isDark);
-            try {
-                localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-            } catch (e) {}
-            const iconEl = document.getElementById('icon-theme-mode');
-            if (iconEl) {
-                iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-                refreshIcons();
-            }
-            if (chartKomposisiJenisInstance || chartTrenBagiHasilInstance) {
-                updateCharts();
-            }
-        }
-
-        function toggleThemeMode() {
-            const isDark = document.documentElement.classList.contains('dark');
-            applyThemeMode(isDark ? 'light' : 'dark');
-        }
-
-        // ==========================================
-        // LOGO HANDLER
-        // ==========================================
-        function getActiveLogoUrl() {
-            const url = appState && appState.sheetConfig && appState.sheetConfig.logoUrl;
-            return (url && url.trim()) ? url.trim() : DEFAULT_LOGO_PRIMARY_URL;
-        }
-
-        function onLogoLoaded(target) {
-            if (target === 'login') {
-                document.getElementById('login-logo-img')?.classList.remove('hidden');
-                document.getElementById('login-logo-fallback')?.classList.add('hidden');
-            } else if (target === 'header') {
-                document.getElementById('header-logo-img')?.classList.remove('hidden');
-                document.getElementById('header-logo-fallback')?.classList.add('hidden');
-            } else if (target === 'print') {
-                document.getElementById('print-logo-img')?.classList.remove('hidden');
-                document.getElementById('print-logo-fallback')?.classList.add('hidden');
-            } else {
-                document.getElementById('cfg-logo-preview')?.classList.remove('hidden');
-                document.getElementById('cfg-logo-preview-fallback')?.classList.add('hidden');
-            }
-        }
-
-        function onLogoError(target) {
-            const imgEl = target === 'login'
-                ? document.getElementById('login-logo-img')
-                : target === 'header'
-                    ? document.getElementById('header-logo-img')
-                    : target === 'print'
-                        ? document.getElementById('print-logo-img')
-                        : document.getElementById('cfg-logo-preview');
-            const fallbackEl = target === 'login'
-                ? document.getElementById('login-logo-fallback')
-                : target === 'header'
-                    ? document.getElementById('header-logo-fallback')
-                    : target === 'print'
-                        ? document.getElementById('print-logo-fallback')
-                        : document.getElementById('cfg-logo-preview-fallback');
-
-            if (imgEl && !imgEl.dataset.triedFallback && DEFAULT_LOGO_FALLBACK_URL) {
-                const currentSrc = imgEl.getAttribute('src') || '';
-                if (currentSrc.includes('1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI') && currentSrc !== DEFAULT_LOGO_FALLBACK_URL) {
-                    imgEl.dataset.triedFallback = '1';
-                    imgEl.src = DEFAULT_LOGO_FALLBACK_URL;
-                    return;
-                }
-            }
-
-            if (imgEl) imgEl.classList.add('hidden');
-            if (fallbackEl) fallbackEl.classList.remove('hidden');
-        }
-
-        function applyLogoToUI(customUrl = null) {
-            const finalUrl = (customUrl !== null && customUrl !== undefined) ? customUrl.trim() : getActiveLogoUrl();
-            const activeUrl = finalUrl || DEFAULT_LOGO_PRIMARY_URL;
-
-            ['login-logo-img', 'header-logo-img', 'print-logo-img', 'cfg-logo-preview'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    delete el.dataset.triedFallback;
-                    el.classList.add('hidden');
-                    el.src = activeUrl;
-                }
-            });
+            if (elPeriode) elPeriode.textContent = getLabelRekapanFilter();
+            if (elTrx) elTrx.textContent = `${list.length} penimbangan`;
+            if (elBerat) elBerat.textContent = `${formatBerat(berat)} kg`;
+            if (elBruto) elBruto.textContent = formatRupiah(bruto);
+            if (el70) el70.textContent = formatRupiah(n70);
+            if (el20) el20.textContent = formatRupiah(p20);
+            if (el10) el10.textContent = formatRupiah(rt10);
         }
 
         function previewLogoInput() {
@@ -1783,7 +1613,6 @@
                 let synced = false;
                 let lastErrorMsg = '';
 
-                // 1. Coba POST standar dengan redirect follow (wajib untuk Google Apps Script /exec)
                 try {
                     const response = await fetch(url, {
                         method: 'POST',
@@ -1801,7 +1630,6 @@
                             }
                             synced = true;
                         } catch (parseErr) {
-                            // Jika Apps Script mengembalikan HTML redirect sukses
                             if (!rawText.toLowerCase().includes('error') && !rawText.toLowerCase().includes('exception')) {
                                 synced = true;
                             } else {
@@ -1815,7 +1643,6 @@
                     lastErrorMsg = postErr.message || 'POST gagal';
                 }
 
-                // 2. Fallback no-cors POST bila preflight/redirect diblokir browser
                 if (!synced) {
                     try {
                         await fetch(url, {
@@ -1980,7 +1807,7 @@
             populatePeriodeDropdown(appState.selectedMonth);
             switchMainTab(appState.activeTab);
             refreshAllUI(true);
-            showToast('Data pembukuan berhasil direset ke data contoh awal!');
+            showToast('Data pembukuan berhasil direset ke kondisi awal!');
         }
 
         // ==========================================
@@ -2080,11 +1907,160 @@
             };
         }
 
-        function isNasabahHadirBulanIni(nasabahId) {
-            const ym = appState.selectedMonth;
-            const hadirTimbang = appState.penimbangan.some(p => p.nasabahId === nasabahId && p.bulan === ym);
-            const hadirTarik = appState.penarikan.some(t => t.nasabahId === nasabahId && normalizeDateString(t.tanggal).startsWith(ym));
-            return hadirTimbang || hadirTarik;
+        function createInitialState() {
+            const currentYm = getCurrentYearMonth();
+            return {
+                activeTab: 'dashboard',
+                activeRole: 'warga',
+                adminUser: null,
+                selectedMonth: currentYm,
+                customHargaFlags: {},
+                nasabah: [],
+                hargaPerBulan: {},
+                penimbangan: [],
+                penarikan: [],
+                sheetConfig: {
+                    appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
+                    tsvUrl: DEFAULT_TSV_URL,
+                    logoUrl: DEFAULT_LOGO_PRIMARY_URL,
+                    autoSync: true,
+                    lastSync: null,
+                    lastStatus: 'Data dikosongkan — siap input data baru'
+                }
+            };
+        }
+
+        function getDefaultHargaTemplate(offset = 0) {
+            return [];
+        }
+
+        function normalizeDateString(val) {
+            if (!val) return '';
+            const str = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                const y = parsed.getFullYear();
+                const m = String(parsed.getMonth() + 1).padStart(2, '0');
+                const d = String(parsed.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            return str;
+        }
+
+        function normalizeMonthString(bulanVal, tanggalVal) {
+            const bStr = String(bulanVal || '').trim();
+            if (/^\d{4}-\d{2}$/.test(bStr)) return bStr;
+            const dStr = normalizeDateString(tanggalVal);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return dStr.slice(0, 7);
+            return appState ? appState.selectedMonth : getCurrentYearMonth();
+        }
+
+        function loadState() {
+            const fallback = createInitialState();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return {
+                    ...fallback,
+                    ...parsed,
+                    customHargaFlags: parsed.customHargaFlags || {},
+                    nasabah: Array.isArray(parsed.nasabah) ? parsed.nasabah : [],
+                    hargaPerBulan: parsed.hargaPerBulan || {},
+                    penimbangan: Array.isArray(parsed.penimbangan) ? parsed.penimbangan : [],
+                    penarikan: Array.isArray(parsed.penarikan) ? parsed.penarikan : [],
+                    sheetConfig: {
+                        ...fallback.sheetConfig,
+                        ...(parsed.sheetConfig || {})
+                    }
+                };
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function saveState(stateObj, triggerAutoSync = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage:', e);
+            }
+            if (triggerAutoSync && stateObj.sheetConfig && stateObj.sheetConfig.autoSync !== false) {
+                sinkronkanKeSpreadsheet(false);
+            }
+        }
+
+        let appState = loadState();
+        let chartKomposisiJenisInstance = null;
+        let chartTrenBagiHasilInstance = null;
+        const paletWarnaKategori = ['#10b981', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1'];
+
+        function refreshIcons() {
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        function applyThemeMode(mode) {
+            const isDark = mode === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            try {
+                localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            } catch (e) {}
+            const iconEl = document.getElementById('icon-theme-mode');
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                refreshIcons();
+            }
+            updateCharts();
+        }
+
+        function toggleThemeMode() {
+            const isDark = document.documentElement.classList.contains('dark');
+            applyThemeMode(isDark ? 'light' : 'dark');
+        }
+
+        function applyLogoToUI(customUrl = null) {
+            const rawUrl = (customUrl || (appState && appState.sheetConfig && appState.sheetConfig.logoUrl) || DEFAULT_LOGO_PRIMARY_URL).trim();
+            const targets = ['login', 'header', 'print'];
+            targets.forEach(prefix => {
+                const imgEl = document.getElementById(`${prefix}-logo-img`);
+                const fbEl = document.getElementById(`${prefix}-logo-fallback`);
+                if (imgEl && rawUrl) {
+                    imgEl.dataset.fallbackTried = '0';
+                    imgEl.src = rawUrl;
+                    imgEl.classList.remove('hidden');
+                    if (fbEl) fbEl.classList.add('hidden');
+                }
+            });
+            const prevImg = document.getElementById('cfg-logo-preview');
+            const prevFb = document.getElementById('cfg-logo-preview-fallback');
+            if (prevImg && rawUrl) {
+                prevImg.dataset.fallbackTried = '0';
+                prevImg.src = rawUrl;
+                prevImg.classList.remove('hidden');
+                if (prevFb) prevFb.classList.add('hidden');
+            }
+        }
+
+        function onLogoLoaded(prefix) {
+            const imgEl = prefix === 'preview' ? document.getElementById('cfg-logo-preview') : document.getElementById(`${prefix}-logo-img`);
+            const fbEl = prefix === 'preview' ? document.getElementById('cfg-logo-preview-fallback') : document.getElementById(`${prefix}-logo-fallback`);
+            if (imgEl) imgEl.classList.remove('hidden');
+            if (fbEl) fbEl.classList.add('hidden');
+        }
+
+        function onLogoError(prefix) {
+            const imgEl = prefix === 'preview' ? document.getElementById('cfg-logo-preview') : document.getElementById(`${prefix}-logo-img`);
+            const fbEl = prefix === 'preview' ? document.getElementById('cfg-logo-preview-fallback') : document.getElementById(`${prefix}-logo-fallback`);
+            if (imgEl && imgEl.dataset.fallbackTried !== '1') {
+                imgEl.dataset.fallbackTried = '1';
+                imgEl.src = DEFAULT_LOGO_FALLBACK_URL;
+                return;
+            }
+            if (imgEl) imgEl.classList.add('hidden');
+            if (fbEl) fbEl.classList.remove('hidden');
         }
 
         // ==========================================
@@ -2246,10 +2222,6 @@
             syncTanggalInputDenganPeriode();
             refreshAllUI(true);
             showToast(`Menampilkan pembukuan periode ${namaBulanMap[appState.selectedMonth]}`);
-        }
-
-        function gantiRoleAkses() {
-            openLoginAdminModal();
         }
 
         function openLoginAdminModal() {
@@ -2435,6 +2407,7 @@
 
                 populateDropdownNasabah();
                 updateKPICardsBulanan();
+                updateRingkasanFilterRekapan();
                 renderPanduanHargaTabInput();
                 renderTabelRekapanBulanan();
                 renderTabelRekapanKategori();
@@ -2455,12 +2428,13 @@
             if (!tbody || !tfoot) return;
 
             const canDelete = appState.activeRole === 'utama' || appState.activeRole === 'petugas';
-            const list = getPenimbanganBulanAktif().slice().sort((a, b) => new Date(normalizeDateString(b.tanggal)) - new Date(normalizeDateString(a.tanggal)));
+            const labelPeriodeRekapan = getLabelRekapanFilter();
+            const list = getPenimbanganRekapanFiltered().slice().sort((a, b) => new Date(normalizeDateString(b.tanggal)) - new Date(normalizeDateString(a.tanggal)));
 
             let sumBerat = 0, sumBruto = 0, sum70 = 0, sum20 = 0, sum10 = 0;
 
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Belum ada transaksi penimbangan pada periode ${namaBulanMap[appState.selectedMonth] || appState.selectedMonth}.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Belum ada transaksi penimbangan pada periode ${labelPeriodeRekapan}.</td></tr>`;
                 tfoot.innerHTML = '';
                 return;
             }
@@ -2510,7 +2484,7 @@
 
             tfoot.innerHTML = `
                 <tr>
-                    <td colspan="3" class="py-3.5 px-4 text-right">Total Periode ${namaBulanMap[appState.selectedMonth] || appState.selectedMonth}:</td>
+                    <td colspan="3" class="py-3.5 px-4 text-right">Total Periode ${labelPeriodeRekapan}:</td>
                     <td class="py-3.5 px-4 text-right">${formatBerat(sumBerat)} kg</td>
                     <td class="py-3.5 px-4 text-right">${formatRupiah(sumBruto)}</td>
                     <td class="py-3.5 px-4 text-right text-emerald-700 dark:text-emerald-300">${formatRupiah(sum70)}</td>
@@ -2527,7 +2501,7 @@
             const tfoot = document.getElementById('tfoot-rekapan-kategori');
             if (!tbody || !tfoot) return;
 
-            const list = getPenimbanganBulanAktif();
+            const list = getPenimbanganRekapanFiltered();
             const daftarHarga = getHargaBulanAktif();
             const mapKat = {};
 
@@ -3323,7 +3297,7 @@
                 if (subtab === 'transaksi') {
                     judulLaporan = `Rekapan Penimbangan Bulanan — Periode ${labelBulan}`;
                     namaFile = `Rekapan-Penimbangan-${ym}.pdf`;
-                    const list = getPenimbanganBulanAktif().sort((a, b) => new Date(normalizeDateString(b.tanggal)) - new Date(normalizeDateString(a.tanggal)));
+                    const list = getPenimbanganRekapanFiltered().sort((a, b) => new Date(normalizeDateString(b.tanggal)) - new Date(normalizeDateString(a.tanggal)));
                     let sumBerat = 0, sumBruto = 0, sum70 = 0, sum20 = 0, sum10 = 0;
 
                     headRows = [[
@@ -3368,7 +3342,7 @@
                 } else if (subtab === 'kategori') {
                     judulLaporan = `Rekapan Per Jenis Sampah — Periode ${labelBulan}`;
                     namaFile = `Rekapan-Jenis-Sampah-${ym}.pdf`;
-                    const list = getPenimbanganBulanAktif();
+                    const list = getPenimbanganRekapanFiltered();
                     const daftarHarga = getHargaBulanAktif();
                     const mapKat = {};
                     daftarHarga.forEach(k => {
@@ -3420,12 +3394,13 @@
                     let sumBerat = 0, sumBruto = 0, sum70 = 0, sumTarik = 0, sumSaldo = 0;
 
                     headRows = [[
-                        'ID', 'Nama & Wilayah', 'Total Berat', 'Setor Bruto (100%)',
+                        'ID', 'Nama Lengkap', 'Kehadiran', 'Total Berat', 'Setor Bruto (100%)',
                         'Hak Nasabah (70%)', 'Total Penarikan', 'Saldo Akhir'
                     ]];
 
                     bodyRows = appState.nasabah.map(n => {
                         const st = getStatistikNasabah(n.id);
+                        const statusKehadiran = isNasabahHadirPadaFilterRekapan(n.id) ? 'Hadir' : 'Tidak Hadir';
                         sumBerat += st.totalBerat;
                         sumBruto += st.totalBruto;
                         sum70 += st.totalTabunganMasuk70;
@@ -3433,7 +3408,8 @@
                         sumSaldo += st.saldoAkhir;
                         return [
                             n.id,
-                            `${n.nama} (${n.rt})`,
+                            n.nama,
+                            statusKehadiran,
                             `${formatBerat(st.totalBerat)} kg`,
                             formatRupiah(st.totalBruto),
                             formatRupiah(st.totalTabunganMasuk70),
@@ -3443,7 +3419,7 @@
                     });
 
                     footRows = [[
-                        '', 'Total Seluruh Nasabah', `${formatBerat(sumBerat)} kg`,
+                        '', 'Total Seluruh Nasabah', '', `${formatBerat(sumBerat)} kg`,
                         formatRupiah(sumBruto), formatRupiah(sum70), formatRupiah(sumTarik), formatRupiah(sumSaldo)
                     ]];
                 }
@@ -3497,7 +3473,7 @@
                 const nikText = String(n.nik || '').toLowerCase();
                 const rwText = String(n.rw || '').toLowerCase();
                 const matchText = n.nama.toLowerCase().includes(keyword) || n.id.toLowerCase().includes(keyword) || n.alamat.toLowerCase().includes(keyword) || n.rt.toLowerCase().includes(keyword) || rwText.includes(keyword) || jkText.includes(keyword) || nikText.includes(keyword);
-                const hadir = isNasabahHadirBulanIni(n.id);
+                const hadir = isNasabahHadirPadaFilterRekapan(n.id);
                 const matchKehadiran =
                     filterKehadiran === 'ALL' ||
                     (filterKehadiran === 'HADIR' && hadir) ||
@@ -3508,13 +3484,13 @@
             const canManageNasabah = appState.activeRole === 'utama' || appState.activeRole === 'petugas';
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">Tidak ada nasabah yang cocok.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 text-sm">Tidak ada nasabah yang cocok.</td></tr>`;
             } else {
                 tbody.innerHTML = filtered.map(n => {
                     const stat = getStatistikNasabah(n.id);
-                    const hadir = isNasabahHadirBulanIni(n.id);
+                    const hadir = isNasabahHadirPadaFilterRekapan(n.id);
                     const statusBadge = hadir
-                        ? `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">Hadir Bulan Ini</span>`
+                        ? `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">Hadir</span>`
                         : `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">Tidak Hadir</span>`;
                     const adminActionBtns = canManageNasabah ? `
                         <button type="button" onclick="openEditNasabah('${n.id}')" title="Edit data nasabah" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 border border-amber-200/80 dark:border-amber-800 rounded-lg transition-colors">
@@ -3530,8 +3506,9 @@
                         <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors">
                             <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">${n.id}</td>
                             <td class="py-3.5 px-4">
-                                <div class="font-bold text-slate-800 dark:text-white flex flex-wrap items-center">${n.nama}${statusBadge}</div>
+                                <div class="font-bold text-slate-800 dark:text-white">${n.nama}</div>
                             </td>
+                            <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusBadge}</td>
                             <td class="py-3.5 px-4 text-right font-medium text-slate-700 dark:text-slate-200">${formatBerat(stat.totalBerat)} kg</td>
                             <td class="py-3.5 px-4 text-right font-semibold text-slate-700 dark:text-slate-200">${formatRupiah(stat.totalBruto)}</td>
                             <td class="py-3.5 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">${formatRupiah(stat.totalTabunganMasuk70)}</td>
@@ -3539,6 +3516,10 @@
                             <td class="py-3.5 px-4 text-right font-extrabold text-slate-900 dark:text-white">${formatRupiah(stat.saldoAkhir)}</td>
                             <td class="py-3.5 px-4 text-center no-print">
                                 <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                                    <button type="button" onclick="openDetailNasabah('${n.id}')" title="Lihat detail identitas nasabah" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 border border-sky-200/80 dark:border-sky-800 rounded-lg transition-colors">
+                                        <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                                        Detail
+                                    </button>
                                     <button type="button" onclick="openRiwayatNasabah('${n.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 border border-emerald-200/80 dark:border-emerald-800 rounded-lg transition-colors">
                                         <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                         Mutasi
@@ -3553,6 +3534,26 @@
 
             const countInfoEl = document.getElementById('table-count-info');
             if (countInfoEl) countInfoEl.textContent = `Menampilkan ${filtered.length} dari ${appState.nasabah.length} nasabah`;
+            refreshIcons();
+        }
+
+        function openDetailNasabah(nasabahId) {
+            const nasabah = appState.nasabah.find(n => n.id === nasabahId);
+            if (!nasabah) return;
+
+            const rtVal = String(nasabah.rt || '').trim() || '-';
+            const rwVal = String(nasabah.rw || '').trim() || '-';
+            const rtRwText = (rtVal !== '-' || rwVal !== '-') ? `${rtVal} / ${rwVal}` : '-';
+
+            document.getElementById('modal-detail-nama').textContent = nasabah.nama || '-';
+            document.getElementById('modal-detail-id').textContent = nasabah.id || '-';
+            document.getElementById('modal-detail-jk').textContent = nasabah.jenisKelamin || '-';
+            document.getElementById('modal-detail-nik').textContent = nasabah.nik || '-';
+            document.getElementById('modal-detail-rtrw').textContent = rtRwText;
+            document.getElementById('modal-detail-alamat').textContent = nasabah.alamat || '-';
+            document.getElementById('modal-detail-hp').textContent = nasabah.hp || '-';
+
+            openModal('modal-detail-nasabah');
             refreshIcons();
         }
 
@@ -3644,7 +3645,6 @@
             const activeYear = new Date().getFullYear();
             let maxSeq = 0;
 
-            // Kumpulkan semua ID yang sudah pernah ada di nasabah, penimbangan, maupun penarikan
             const existingIds = new Set([
                 ...appState.nasabah.map(n => String(n.id || '')),
                 ...appState.penimbangan.map(p => String(p.nasabahId || '')),
@@ -3652,7 +3652,6 @@
             ]);
 
             existingIds.forEach(idStr => {
-                // Cocokkan format baru BS.RPM/34.71.01/YYYY/NNNN maupun format lama dengan angka di akhir
                 const newFormatMatch = idStr.match(/^BS\.RPM\/34\.71\.01\/\d{4}\/(\d+)$/);
                 if (newFormatMatch) {
                     const num = parseInt(newFormatMatch[1], 10);
