@@ -917,7 +917,7 @@
                 <input type="hidden" id="edit-nasabah-id">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ID Nasabah</label>
-                    <input type="text" id="edit-nasabah-id-display" disabled class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/70 px-3.5 py-2 text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
+                    <input type="text" id="edit-nasabah-id-display" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-mono font-bold text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap Nasabah</label>
@@ -965,6 +965,75 @@
                 <button type="button" onclick="closeModal('modal-hapus-nasabah')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50">Batal</button>
                 <button type="button" onclick="confirmHapusNasabah()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">Ya, Hapus</button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2D: Edit Hasil Penimbangan (Khusus Admin Simbah & Petugas) -->
+    <div id="modal-edit-penimbangan" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4 fade-in max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div>
+                    <span id="edit-timbang-id-badge" class="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-md">TMB-...</span>
+                    <h3 class="text-base font-extrabold text-slate-800 dark:text-white mt-1 flex items-center gap-2">
+                        <i data-lucide="edit-3" class="w-4 h-4 text-amber-600"></i>
+                        Edit Hasil Penimbangan
+                    </h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-edit-penimbangan')" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleEditPenimbanganSubmit(event)" class="space-y-4">
+                <input type="hidden" id="edit-timbang-id">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-7">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nasabah Penyetor</label>
+                        <select id="edit-timbang-nasabah" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"></select>
+                    </div>
+                    <div class="sm:col-span-5">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Penimbangan</label>
+                        <input type="date" id="edit-timbang-tanggal" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Rincian Item & Berat Timbangan</label>
+                        <button type="button" onclick="tambahBarisEditTimbang()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 flex items-center gap-1">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                            Tambah Baris
+                        </button>
+                    </div>
+                    <div id="container-edit-item-timbang" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Total Bruto (100%)</span>
+                        <span id="edit-estimasi-bruto" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Rp 0</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div>
+                            <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase block">Nasabah (70%)</span>
+                            <strong id="edit-simulasi-70" class="text-emerald-700 dark:text-emerald-300">Rp 0</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase block">Pengelola (20%)</span>
+                            <strong id="edit-simulasi-20" class="text-amber-700 dark:text-amber-300">Rp 0</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-sky-700 dark:text-sky-400 uppercase block">Kas RT (10%)</span>
+                            <strong id="edit-simulasi-10" class="text-sky-700 dark:text-sky-300">Rp 0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-edit-penimbangan')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white">Simpan Perubahan Timbangan</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -2391,9 +2460,14 @@
                         <td class="py-3.5 px-4 text-right font-semibold text-sky-600 dark:text-sky-400 whitespace-nowrap">${formatRupiah(p.hakKasRT)}</td>
                         <td class="py-3.5 px-4 text-center no-print whitespace-nowrap">
                             ${canDelete ? `
-                                <button type="button" onclick="hapusTransaksiPenimbangan('${p.id}')" title="Hapus penimbangan" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
+                                <div class="inline-flex items-center justify-center gap-1">
+                                    <button type="button" onclick="openEditPenimbangan('${p.id}')" title="Edit hasil penimbangan" class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                    <button type="button" onclick="hapusTransaksiPenimbangan('${p.id}')" title="Hapus penimbangan" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
                             ` : `<span class="text-[11px] text-slate-400">-</span>`}
                         </td>
                     </tr>
@@ -3568,19 +3642,35 @@
                 showToast('Hanya Admin Simbah dan Petugas yang dapat mengedit data nasabah.', 'error');
                 return;
             }
-            const nasabahId = document.getElementById('edit-nasabah-id').value;
+            const oldNasabahId = document.getElementById('edit-nasabah-id').value;
+            const newNasabahId = document.getElementById('edit-nasabah-id-display').value.trim();
             const nama = document.getElementById('edit-nasabah-nama').value.trim();
             const rt = document.getElementById('edit-nasabah-rt').value;
             const hp = document.getElementById('edit-nasabah-hp').value.trim();
             const alamat = document.getElementById('edit-nasabah-alamat').value.trim();
 
-            if (!nama || !alamat) {
-                showToast('Nama dan alamat nasabah wajib diisi.', 'error');
+            if (!newNasabahId || !nama || !alamat) {
+                showToast('ID, nama, dan alamat nasabah wajib diisi.', 'error');
                 return;
             }
 
-            const target = appState.nasabah.find(n => n.id === nasabahId);
+            if (newNasabahId !== oldNasabahId && appState.nasabah.some(n => n.id.toLowerCase() === newNasabahId.toLowerCase())) {
+                showToast(`ID Nasabah "${newNasabahId}" sudah digunakan nasabah lain.`, 'error');
+                return;
+            }
+
+            const target = appState.nasabah.find(n => n.id === oldNasabahId);
             if (!target) return;
+
+            if (newNasabahId !== oldNasabahId) {
+                appState.penimbangan.forEach(p => {
+                    if (p.nasabahId === oldNasabahId) p.nasabahId = newNasabahId;
+                });
+                appState.penarikan.forEach(t => {
+                    if (t.nasabahId === oldNasabahId) t.nasabahId = newNasabahId;
+                });
+                target.id = newNasabahId;
+            }
 
             target.nama = nama;
             target.rt = rt;
@@ -3590,7 +3680,178 @@
             saveState(appState, true);
             closeModal('modal-edit-nasabah');
             refreshAllUI(false);
-            showToast(`Data nasabah "${nama}" (${nasabahId}) berhasil diperbarui!`);
+            showToast(`Identitas nasabah "${nama}" (${newNasabahId}) berhasil diperbarui!`);
+        }
+
+        function openEditPenimbangan(trxId) {
+            if (appState.activeRole !== 'utama' && appState.activeRole !== 'petugas') {
+                showToast('Hanya Admin Simbah dan Petugas yang dapat mengedit hasil penimbangan.', 'error');
+                return;
+            }
+            const trx = appState.penimbangan.find(p => p.id === trxId);
+            if (!trx) return;
+
+            document.getElementById('edit-timbang-id').value = trx.id;
+            document.getElementById('edit-timbang-id-badge').textContent = trx.id;
+
+            const selNasabah = document.getElementById('edit-timbang-nasabah');
+            selNasabah.innerHTML = appState.nasabah.map(n =>
+                `<option value="${n.id}" ${n.id === trx.nasabahId ? 'selected' : ''}>${n.id} - ${n.nama} (${n.rt})</option>`
+            ).join('');
+
+            document.getElementById('edit-timbang-tanggal').value = normalizeDateString(trx.tanggal);
+
+            const container = document.getElementById('container-edit-item-timbang');
+            container.innerHTML = '';
+
+            const items = (trx.items && trx.items.length > 0) ? trx.items : [{ nama: '', satuan: 'kg', berat: 0, harga: 0 }];
+            items.forEach(it => tambahBarisEditTimbang(it));
+            hitungSimulasiEditPenimbangan();
+
+            openModal('modal-edit-penimbangan');
+        }
+
+        function tambahBarisEditTimbang(presetItem = null) {
+            const container = document.getElementById('container-edit-item-timbang');
+            if (!container) return;
+            const daftarHarga = getHargaBulanAktif();
+            const rowId = 'edit-item-row-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+
+            let matchedIdx = 0;
+            if (presetItem && presetItem.nama) {
+                const foundIdx = daftarHarga.findIndex(k => k.nama === presetItem.nama);
+                if (foundIdx !== -1) matchedIdx = foundIdx;
+            }
+
+            const optionsHtml = daftarHarga.map((k, idx) =>
+                `<option value="${idx}" ${idx === matchedIdx ? 'selected' : ''}>${k.nama} (${formatRupiah(k.harga)}/${k.satuan || 'kg'})</option>`
+            ).join('');
+
+            const initialSatuan = presetItem?.satuan || (daftarHarga[matchedIdx]?.satuan) || 'kg';
+            const initialBerat = presetItem && presetItem.berat > 0 ? presetItem.berat : '';
+
+            const rowDiv = document.createElement('div');
+            rowDiv.id = rowId;
+            rowDiv.className = 'grid grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-200/80 dark:border-slate-700 edit-item-timbang-row';
+            rowDiv.innerHTML = `
+                <div class="col-span-7">
+                    <select onchange="onChangeEditJenisRow(this)" class="edit-select-jenis w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                        ${optionsHtml}
+                    </select>
+                </div>
+                <div class="col-span-4 relative">
+                    <input type="number" value="${initialBerat}" oninput="hitungSimulasiEditPenimbangan()" placeholder="0.0" min="0.1" step="0.1" required class="edit-input-berat w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-2.5 pr-9 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                    <span class="edit-satuan-label absolute right-2 top-2 text-[10px] font-bold text-slate-400">${initialSatuan}</span>
+                </div>
+                <div class="col-span-1 text-center">
+                    <button type="button" onclick="hapusBarisEditTimbang('${rowId}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg transition-colors" title="Hapus baris">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(rowDiv);
+            refreshIcons();
+        }
+
+        function onChangeEditJenisRow(selectEl) {
+            const daftarHarga = getHargaBulanAktif();
+            const idx = parseInt(selectEl.value, 10);
+            const row = selectEl.closest('.edit-item-timbang-row');
+            const satuanSpan = row ? row.querySelector('.edit-satuan-label') : null;
+            if (daftarHarga[idx] && satuanSpan) {
+                satuanSpan.textContent = daftarHarga[idx].satuan || 'kg';
+            }
+            hitungSimulasiEditPenimbangan();
+        }
+
+        function hapusBarisEditTimbang(rowId) {
+            const container = document.getElementById('container-edit-item-timbang');
+            if (!container) return;
+            if (container.children.length <= 1) {
+                showToast('Minimal harus ada 1 baris item sampah.', 'error');
+                return;
+            }
+            document.getElementById(rowId)?.remove();
+            hitungSimulasiEditPenimbangan();
+        }
+
+        function hitungSimulasiEditPenimbangan() {
+            const rows = document.querySelectorAll('.edit-item-timbang-row');
+            const daftarHarga = getHargaBulanAktif();
+            let totalBruto = 0;
+
+            rows.forEach(row => {
+                const idx = parseInt(row.querySelector('.edit-select-jenis')?.value || '0', 10);
+                const berat = parseFloat(row.querySelector('.edit-input-berat')?.value || '0') || 0;
+                if (daftarHarga[idx] && berat > 0) {
+                    totalBruto += Math.round(berat * daftarHarga[idx].harga);
+                }
+            });
+
+            const { hakNasabah, hakPengelola, hakKasRT } = hitungBagiHasil(totalBruto);
+            document.getElementById('edit-estimasi-bruto').textContent = formatRupiah(totalBruto);
+            document.getElementById('edit-simulasi-70').textContent = formatRupiah(hakNasabah);
+            document.getElementById('edit-simulasi-20').textContent = formatRupiah(hakPengelola);
+            document.getElementById('edit-simulasi-10').textContent = formatRupiah(hakKasRT);
+        }
+
+        function handleEditPenimbanganSubmit(e) {
+            e.preventDefault();
+            if (appState.activeRole !== 'utama' && appState.activeRole !== 'petugas') {
+                showToast('Hanya Admin Simbah dan Petugas yang dapat mengedit hasil penimbangan.', 'error');
+                return;
+            }
+            const trxId = document.getElementById('edit-timbang-id').value;
+            const trx = appState.penimbangan.find(p => p.id === trxId);
+            if (!trx) return;
+
+            const nasabahId = document.getElementById('edit-timbang-nasabah').value;
+            const tanggal = document.getElementById('edit-timbang-tanggal').value;
+            const daftarHarga = getHargaBulanAktif();
+            const rows = document.querySelectorAll('.edit-item-timbang-row');
+
+            const items = [];
+            let totalBerat = 0;
+            let totalBruto = 0;
+
+            rows.forEach(row => {
+                const idx = parseInt(row.querySelector('.edit-select-jenis').value, 10);
+                const berat = parseFloat(row.querySelector('.edit-input-berat').value) || 0;
+                const kat = daftarHarga[idx];
+                if (kat && berat > 0) {
+                    const subtotal = Math.round(berat * kat.harga);
+                    items.push({
+                        nama: kat.nama,
+                        satuan: kat.satuan || 'kg',
+                        berat,
+                        harga: kat.harga,
+                        subtotal
+                    });
+                    totalBerat += berat;
+                    totalBruto += subtotal;
+                }
+            });
+
+            if (!nasabahId || items.length === 0 || totalBerat <= 0) {
+                showToast('Masukkan minimal satu jenis sampah dengan berat lebih dari 0.', 'error');
+                return;
+            }
+
+            const { hakNasabah, hakPengelola, hakKasRT } = hitungBagiHasil(totalBruto);
+            trx.nasabahId = nasabahId;
+            trx.tanggal = tanggal;
+            trx.bulan = normalizeMonthString(tanggal, tanggal);
+            trx.items = items;
+            trx.totalBerat = totalBerat;
+            trx.totalBruto = totalBruto;
+            trx.hakNasabah = hakNasabah;
+            trx.hakPengelola = hakPengelola;
+            trx.hakKasRT = hakKasRT;
+
+            saveState(appState, true);
+            closeModal('modal-edit-penimbangan');
+            refreshAllUI(false);
+            showToast(`Hasil penimbangan ${trxId} berhasil diperbarui dan disinkronkan!`);
         }
 
         function openHapusNasabah(nasabahId) {
