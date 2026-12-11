@@ -16,29 +16,31 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        emerald: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            200: '#a7f3d0',
-                            300: '#6ee7b7',
-                            400: '#34d399',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#064e3b',
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        },
+                        colors: {
+                            emerald: {
+                                50: '#ecfdf5',
+                                100: '#d1fae5',
+                                200: '#a7f3d0',
+                                300: '#6ee7b7',
+                                400: '#34d399',
+                                500: '#10b981',
+                                600: '#059669',
+                                700: '#047857',
+                                800: '#065f46',
+                                900: '#064e3b',
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
@@ -241,6 +243,11 @@
 
                     <button type="button" onclick="toggleThemeMode()" id="btn-theme-toggle" title="Ganti Mode Terang / Malam" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors">
                         <i id="icon-theme-mode" data-lucide="moon" class="w-4 h-4"></i>
+                    </button>
+
+                    <button type="button" onclick="tarikDataDariSpreadsheet(true)" title="Muat ulang data terbaru dari Google Spreadsheet" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800 rounded-xl transition-colors">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Muat Ulang</span>
                     </button>
 
                     <button type="button" onclick="openModal('modal-spreadsheet-config')" id="btn-status-sheet" title="Pengaturan Koneksi Google Spreadsheet, Apps Script & Logo" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 rounded-xl transition-colors">
@@ -1247,7 +1254,7 @@
             </div>
             <div>
                 <h3 class="text-base font-bold text-slate-800 dark:text-white">Reset Data Pembukuan?</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tindakan ini akan mengembalikan cache lokal ke data contoh awal tahun berjalan.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tindakan ini akan mengembalikan cache lokal ke data awal kosong.</p>
             </div>
             <div class="flex items-center gap-2 pt-2">
                 <button type="button" onclick="closeModal('modal-reset')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50">Batal</button>
@@ -1681,7 +1688,7 @@
             return lines.map(line => line.split('\t').map(cell => cell.trim()));
         }
 
-        async function tarikDataDariSpreadsheet(forceOverwrite = false) {
+        async function tarikDataDariSpreadsheet(forceOverwrite = false, showFeedback = true) {
             const scriptUrl = appState.sheetConfig && appState.sheetConfig.appsScriptUrl;
             const tsvUrl = (appState.sheetConfig && appState.sheetConfig.tsvUrl) || DEFAULT_TSV_URL;
 
@@ -1689,9 +1696,12 @@
 
             if (scriptUrl) {
                 try {
-                    const res = await fetch(`${scriptUrl}?action=getAll`, { method: 'GET' });
+                    const cacheBuster = `_ts=${Date.now()}`;
+                    const separator = scriptUrl.includes('?') ? '&' : '?';
+                    const res = await fetch(`${scriptUrl}${separator}action=getAll&${cacheBuster}`, { method: 'GET', redirect: 'follow' });
                     if (res.ok) {
-                        const json = await res.json();
+                        const rawText = await res.text();
+                        const json = JSON.parse(rawText);
                         if (json && json.ok && json.data) {
                             const d = json.data;
                             if (Array.isArray(d.nasabah) && (forceOverwrite || d.nasabah.length > 0)) appState.nasabah = d.nasabah;
@@ -1741,11 +1751,13 @@
 
                             populatePeriodeDropdown(appState.selectedMonth);
                             appState.sheetConfig.lastSync = new Date().toISOString();
-                            appState.sheetConfig.lastStatus = 'Data dimuat dari Apps Script Web App';
+                            appState.sheetConfig.lastStatus = 'Tersinkron dari Google Sheets';
                             saveState(appState, false);
                             refreshAllUI(true);
                             updateSheetStatusIndicator('idle', appState.sheetConfig.lastStatus);
-                            showToast('Data pembukuan berhasil dimuat dari Google Spreadsheet!');
+                            if (showFeedback) {
+                                showToast('Data terbaru berhasil dimuat dari Google Spreadsheet!');
+                            }
                             return;
                         }
                     }
@@ -1772,7 +1784,8 @@
                                     parsedNasabah.push({
                                         id: (idIdx !== -1 && cols[idIdx]) ? cols[idIdx] : `BS-TSV-${String(i + 1).padStart(3, '0')}`,
                                         nama: cols[namaIdx],
-                                        rt: (rtIdx !== -1 && cols[rtIdx]) ? cols[rtIdx] : 'RT 01',
+                                        rt: (rtIdx !== -1 && cols[rtIdx]) ? cols[rtIdx] : 'RT 12',
+                                        rw: 'RW 02',
                                         alamat: (alamatIdx !== -1 && cols[alamatIdx]) ? cols[alamatIdx] : 'Terdaftar via TSV',
                                         hp: '-'
                                     });
@@ -1925,7 +1938,7 @@
                     logoUrl: DEFAULT_LOGO_PRIMARY_URL,
                     autoSync: true,
                     lastSync: null,
-                    lastStatus: 'Data dikosongkan — siap input data baru'
+                    lastStatus: 'Siap terhubung ke Google Spreadsheet'
                 }
             };
         }
@@ -2157,7 +2170,9 @@
             setOuterLoginVisibility(false);
             switchMainTab(appState.activeTab || 'dashboard');
             refreshAllUI(true);
-            showToast(`Selamat datang, ${matched.cred.displayName}!`);
+            showToast(`Selamat datang, ${matched.cred.displayName}! Menyinkronkan data...`);
+            // Otomatis tarik data terbaru dari Google Spreadsheet setiap kali login
+            tarikDataDariSpreadsheet(true, false);
         }
 
         function handleOuterResetPassword() {
@@ -3704,7 +3719,7 @@
             document.getElementById('edit-nasabah-nama').value = nasabah.nama || '';
             document.getElementById('edit-nasabah-jk').value = nasabah.jenisKelamin || 'Perempuan';
             document.getElementById('edit-nasabah-nik').value = (nasabah.nik && nasabah.nik !== '-') ? nasabah.nik : '';
-            document.getElementById('edit-nasabah-rt').value = (nasabah.rt && nasabah.rt !== '-') ? nasabah.rt : 'RT 01';
+            document.getElementById('edit-nasabah-rt').value = (nasabah.rt && nasabah.rt !== '-') ? nasabah.rt : 'RT 12';
             document.getElementById('edit-nasabah-rw').value = (nasabah.rw && nasabah.rw !== '-') ? nasabah.rw : 'RW 02';
             document.getElementById('edit-nasabah-hp').value = (nasabah.hp && nasabah.hp !== '-') ? nasabah.hp : '';
             document.getElementById('edit-nasabah-alamat').value = nasabah.alamat || '';
@@ -3723,7 +3738,7 @@
             const nama = document.getElementById('edit-nasabah-nama').value.trim();
             const jenisKelamin = document.getElementById('edit-nasabah-jk').value || 'Perempuan';
             const nik = document.getElementById('edit-nasabah-nik').value.trim() || '-';
-            const rt = document.getElementById('edit-nasabah-rt').value.trim() || 'RT 01';
+            const rt = document.getElementById('edit-nasabah-rt').value.trim() || 'RT 12';
             const rw = document.getElementById('edit-nasabah-rw').value.trim() || 'RW 02';
             const hp = document.getElementById('edit-nasabah-hp').value.trim();
             const alamat = document.getElementById('edit-nasabah-alamat').value.trim();
@@ -4008,6 +4023,8 @@
                 refreshAllUI(true);
                 setOuterLoginVisibility(true);
                 refreshIcons();
+                // Tarik data terbaru di latar belakang sejak halaman dibuka
+                tarikDataDariSpreadsheet(true, false);
             } catch (err) {
                 console.error('Kesalahan saat inisialisasi:', err);
                 setOuterLoginVisibility(true);
