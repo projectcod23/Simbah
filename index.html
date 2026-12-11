@@ -102,6 +102,51 @@
             console.warn('Unhandled promise tertangani:', e && e.reason ? e.reason : e);
             if (e && typeof e.preventDefault === 'function') e.preventDefault();
         });
+
+        // Definisi awal handler logo agar tersedia saat <img> di-parse HTML
+        const EARLY_LOGO_PRIMARY = 'https://lh3.googleusercontent.com/d/1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI=w400';
+        const EARLY_LOGO_FALLBACK = 'https://drive.google.com/thumbnail?id=1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI&sz=w400';
+
+        function normalizeLogoUrl(rawUrl) {
+            const url = String(rawUrl || '').trim();
+            if (!url) return EARLY_LOGO_PRIMARY;
+            if (url.startsWith('data:image/')) return url;
+            const driveFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (driveFileMatch && driveFileMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveFileMatch[1]}=w400`;
+            }
+            const driveIdParam = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (url.includes('drive.google.com') && driveIdParam && driveIdParam[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveIdParam[1]}=w400`;
+            }
+            return url;
+        }
+
+        function onLogoLoaded(prefix) {
+            const imgEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview' : `${prefix}-logo-img`);
+            const fbEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview-fallback' : `${prefix}-logo-fallback`);
+            if (imgEl) imgEl.classList.remove('hidden');
+            if (fbEl) {
+                fbEl.classList.add('hidden');
+                fbEl.classList.remove('flex');
+            }
+        }
+
+        function onLogoError(prefix) {
+            const imgEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview' : `${prefix}-logo-img`);
+            const fbEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview-fallback' : `${prefix}-logo-fallback`);
+            if (!imgEl) return;
+            if (imgEl.dataset.fallbackTried !== '1') {
+                imgEl.dataset.fallbackTried = '1';
+                imgEl.src = EARLY_LOGO_FALLBACK;
+                return;
+            }
+            imgEl.classList.add('hidden');
+            if (fbEl) {
+                fbEl.classList.remove('hidden');
+                fbEl.classList.add('flex');
+            }
+        }
     </script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900 transition-colors">
@@ -116,8 +161,21 @@
 
         <div class="relative z-10 w-full max-w-[340px] sm:max-w-[380px] bg-gradient-to-br from-emerald-50 via-[#fbf9ee] to-amber-50/95 dark:from-slate-900 dark:via-emerald-950/95 dark:to-slate-900 backdrop-blur-md rounded-2xl sm:rounded-3xl shadow-2xl border border-emerald-200/70 dark:border-slate-700/80 p-4 sm:p-6 space-y-4 overflow-hidden fade-in">
             <div class="relative z-10 flex flex-col items-center justify-center text-center border-b border-emerald-200/70 dark:border-slate-800 pb-4">
-                <button type="button" onclick="toggleThemeMode()" title="Ganti Mode Terang / Malam" class="absolute top-0 right-0 p-2 text-slate-600 dark:text-slate-300 hover:bg-emerald-100/70 dark:hover:bg-slate-800 border border-emerald-200/80 dark:border-slate-700 rounded-xl transition-all shadow-2xs shrink-0">
-                    <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                <button type="button" id="btn-login-theme-toggle" onclick="toggleThemeMode()" title="Ganti Mode Siang / Malam" aria-label="Ganti mode siang atau malam" class="absolute top-0 right-0 p-2 text-slate-600 dark:text-slate-300 hover:bg-emerald-100/70 dark:hover:bg-slate-800 border border-emerald-200/80 dark:border-slate-700 rounded-xl transition-all shadow-2xs shrink-0">
+                    <svg class="w-3.5 h-3.5 icon-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                    <svg class="w-3.5 h-3.5 icon-theme-sun hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                    </svg>
                 </button>
                 <div id="login-logo-frame" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-emerald-700 flex items-center justify-center text-white shadow-lg shadow-emerald-600/25 shrink-0 overflow-hidden border-2 border-emerald-200/90 dark:border-emerald-600/60 relative ring-4 ring-emerald-500/10">
                     <img id="login-logo-img" src="https://lh3.googleusercontent.com/d/1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI=w400" alt="Logo Bank Sampah RT 12" class="w-full h-full object-cover bg-white" onload="onLogoLoaded('login')" onerror="onLogoError('login')">
@@ -245,23 +303,32 @@
 
                 <!-- Kontrol Periode Bulan, Mode Malam/Terang & Logout -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 gap-1.5 shadow-2xs">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0"></i>
-                        <span id="badge-role-aktif" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">View User Warga</span>
-                        <button type="button" onclick="logoutAdminSession()" id="btn-logout-admin" class="ml-1.5 inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition-colors" title="Logout kembali ke halaman awal">
-                            <i data-lucide="log-out" class="w-3 h-3"></i>
-                            Logout
-                        </button>
-                    </div>
-
                     <div class="flex items-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3 py-1.5 gap-1.5 shadow-2xs">
                         <i data-lucide="calendar" class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0"></i>
                         <label for="periode-bulan" class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 hidden md:inline">Periode:</label>
                         <select id="periode-bulan" onchange="gantiPeriodeBulan()" class="bg-transparent text-xs sm:text-sm font-extrabold text-emerald-900 dark:text-emerald-200 focus:outline-none cursor-pointer pr-1"></select>
                     </div>
 
-                    <button type="button" onclick="toggleThemeMode()" id="btn-theme-toggle" title="Ganti Mode Terang / Malam" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors">
-                        <i id="icon-theme-mode" data-lucide="moon" class="w-4 h-4"></i>
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 gap-1.5 shadow-2xs">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0"></i>
+                        <span id="badge-role-aktif" class="text-xs font-extrabold text-slate-800 dark:text-slate-100">Simbah (Admin Utama)</span>
+                    </div>
+
+                    <button type="button" onclick="toggleThemeMode()" id="btn-theme-toggle" title="Ganti Mode Siang / Malam" aria-label="Ganti mode siang atau malam" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors">
+                        <svg id="icon-theme-mode" class="w-4 h-4 icon-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                        </svg>
+                        <svg class="w-4 h-4 icon-theme-sun hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2"></path>
+                            <path d="M12 20v2"></path>
+                            <path d="m4.93 4.93 1.41 1.41"></path>
+                            <path d="m17.66 17.66 1.41 1.41"></path>
+                            <path d="M2 12h2"></path>
+                            <path d="M20 12h2"></path>
+                            <path d="m6.34 17.66-1.41 1.41"></path>
+                            <path d="m19.07 4.93-1.41 1.41"></path>
+                        </svg>
                     </button>
 
                     <button type="button" onclick="tarikDataDariSpreadsheet(true)" title="Muat ulang data terbaru dari Google Spreadsheet" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800 rounded-xl transition-colors">
@@ -272,6 +339,11 @@
                     <button type="button" onclick="openModal('modal-spreadsheet-config')" id="btn-status-sheet" title="Pengaturan Koneksi Google Spreadsheet, Apps Script & Logo" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 rounded-xl transition-colors">
                         <span id="dot-status-sheet" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span id="label-status-sheet" class="hidden lg:inline">Sheet & Logo</span>
+                    </button>
+
+                    <button type="button" onclick="logoutAdminSession()" title="Keluar ke Halaman Login" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 rounded-xl transition-colors">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Keluar</span>
                     </button>
                 </div>
             </div>
@@ -563,9 +635,38 @@
 
                             <div>
                                 <div class="flex items-center justify-between mb-1.5">
-                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Nominal Penarikan (Rp)</label>
-                                    <button type="button" onclick="tarikSemuaSaldo()" class="text-[11px] font-bold text-amber-600 hover:text-amber-700 underline">Tarik Semua Saldo</button>
-                                </div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Nominal Penarikan (Rp)</label>
+                        <button type="button" onclick="tarikSemuaSaldo()" class="text-[11px] font-bold text-amber-600 hover:text-amber-700 underline">Tarik Semua Saldo</button>
+                    </div>
+                    <input type="number" id="tarik-nominal" required min="1000" step="500" placeholder="Contoh: 50000" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Pencairan</label>
+                    <input type="date" id="tarik-tanggal" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Keterangan (Opsional)</label>
+                    <input type="text" id="tarik-keterangan" placeholder="Contoh: Pencairan tunai bulanan" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full mt-4 bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                <i data-lucide="banknote" class="w-4 h-4"></i>
+                Proses Pencairan Saldo
+            </button>
+        </form>
+    </div>
+
+    <div class="surface-card lg:col-span-5 rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h3 class="text-base font-extrabold text-slate-800 dark:text-white">Daftar Nasabah Terdaftar</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ringkasan saldo aktif dan status kehadiran periode <strong class="label-periode-dinamis text-emerald-700 dark:text-emerald-400">Desember 2026</strong></p>
+        </div>
+        <div id="ringkasan-nasabah-input" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+    </div>
+</div>
                                 <div class="relative">
                             <input type="password" id="outer-reset-pin-baru" placeholder="Password / PIN baru" class="w-full rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 pl-3 pr-9 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500">
                             <button type="button" onclick="togglePasswordVisibility('outer-reset-pin-baru', this)" title="Tampilkan / Sembunyikan Password" aria-label="Tampilkan atau sembunyikan password baru" class="absolute right-2.5 top-1.5 p-0.5 text-slate-500 hover:text-amber-700 dark:text-slate-400 dark:hover:text-amber-300 transition-colors">
@@ -1441,6 +1542,399 @@
             warga: 'View User Warga'
         };
 
+        const DEFAULT_ACCOUNTS_CONFIG = {
+            utama: {
+                username: 'Simbah',
+                aliases: ['simbah', 'admin', 'admin utama', 'simbah (admin utama)', 'rt12'],
+                defaultPin: 'Rahasia29317!'
+            },
+            petugas: {
+                username: 'Petugas',
+                aliases: ['petugas', 'petugas timbang', 'operator', 'timbang'],
+                defaultPin: 'Simbah 1234567'
+            },
+            warga: {
+                username: 'Warga',
+                aliases: ['warga', 'view user warga', 'user warga', 'nasabah'],
+                defaultPin: 'simbah12'
+            }
+        };
+
+        function loadCustomPasswords() {
+            try {
+                const raw = safeStorageGet(CUSTOM_PASSWORDS_KEY);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveCustomPasswords(mapObj) {
+            safeStorageSet(CUSTOM_PASSWORDS_KEY, JSON.stringify(mapObj || {}));
+        }
+
+        function getAccountPin(roleKey) {
+            const customMap = loadCustomPasswords();
+            if (customMap && typeof customMap[roleKey] === 'string' && customMap[roleKey].length > 0) {
+                return customMap[roleKey];
+            }
+            return DEFAULT_ACCOUNTS_CONFIG[roleKey] ? DEFAULT_ACCOUNTS_CONFIG[roleKey].defaultPin : '';
+        }
+
+        function setAccountPin(roleKey, newPin) {
+            if (!DEFAULT_ACCOUNTS_CONFIG[roleKey]) return false;
+            const customMap = loadCustomPasswords();
+            customMap[roleKey] = String(newPin);
+            saveCustomPasswords(customMap);
+            return true;
+        }
+
+        function resolveRoleFromUsername(rawUsername) {
+            const clean = String(rawUsername || '').trim().toLowerCase();
+            if (!clean) return null;
+            for (const roleKey of Object.keys(DEFAULT_ACCOUNTS_CONFIG)) {
+                const cfg = DEFAULT_ACCOUNTS_CONFIG[roleKey];
+                if (cfg.username.toLowerCase() === clean) return roleKey;
+                if (Array.isArray(cfg.aliases) && cfg.aliases.includes(clean)) return roleKey;
+            }
+            return null;
+        }
+
+        function createEmptyAppState() {
+            return {
+                selectedMonth: '2026-12',
+                rekapanFilterMonth: '2026-12',
+                activeMainTab: 'dashboard',
+                activeRekapanSubtab: 'transaksi',
+                role: 'utama',
+                activeRole: 'utama',
+                isLoggedIn: false,
+                isAuthenticated: false,
+                loggedInUser: '',
+                nasabah: [],
+                hargaPerBulan: {
+                    '2026-12': getDefaultHargaTemplate()
+                },
+                penimbangan: [],
+                penarikan: [],
+                customHargaFlags: {},
+                sheetConfig: {
+                    appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
+                    tsvUrl: DEFAULT_TSV_URL,
+                    csvUrl: DEFAULT_CSV_URL,
+                    logoUrl: DEFAULT_LOGO_PRIMARY_URL,
+                    autoSync: true,
+                    lastSync: '',
+                    lastSyncAt: ''
+                }
+            };
+        }
+
+        function loadInitialState() {
+            const base = createEmptyAppState();
+            try {
+                const raw = safeStorageGet(STORAGE_KEY);
+                if (!raw) return base;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return base;
+                const merged = {
+                    ...base,
+                    ...parsed,
+                    nasabah: Array.isArray(parsed.nasabah) ? parsed.nasabah : [],
+                    hargaPerBulan: parsed.hargaPerBulan && typeof parsed.hargaPerBulan === 'object' ? parsed.hargaPerBulan : base.hargaPerBulan,
+                    penimbangan: Array.isArray(parsed.penimbangan) ? parsed.penimbangan : [],
+                    penarikan: Array.isArray(parsed.penarikan) ? parsed.penarikan : [],
+                    customHargaFlags: parsed.customHargaFlags && typeof parsed.customHargaFlags === 'object' ? parsed.customHargaFlags : {},
+                    sheetConfig: {
+                        ...base.sheetConfig,
+                        ...(parsed.sheetConfig && typeof parsed.sheetConfig === 'object' ? parsed.sheetConfig : {})
+                    }
+                };
+                if (!merged.hargaPerBulan[merged.selectedMonth] || merged.hargaPerBulan[merged.selectedMonth].length === 0) {
+                    merged.hargaPerBulan[merged.selectedMonth] = getDefaultHargaTemplate();
+                }
+                return merged;
+            } catch (e) {
+                return base;
+            }
+        }
+
+        let appState = loadInitialState();
+
+        function saveState(nextState, triggerAutoSync = false) {
+            if (nextState && typeof nextState === 'object') {
+                appState = nextState;
+            }
+            safeStorageSet(STORAGE_KEY, JSON.stringify(appState));
+            if (triggerAutoSync && typeof sinkronkanKeSpreadsheet === 'function' && appState.sheetConfig && appState.sheetConfig.autoSync) {
+                try {
+                    sinkronkanKeSpreadsheet(false);
+                } catch (e) {}
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const isErr = type === 'error';
+            const isInfo = type === 'info';
+            const bgClass = isErr
+                ? 'bg-rose-600 text-white border-rose-700'
+                : isInfo
+                    ? 'bg-sky-700 text-white border-sky-800'
+                    : 'bg-slate-900 dark:bg-emerald-700 text-white border-slate-800 dark:border-emerald-600';
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs font-bold flex items-center gap-2 fade-in ${bgClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'all 0.2s ease';
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 220);
+            }, 2800);
+        }
+
+        function syncThemeIconUI(isDark) {
+            const iconEl = document.getElementById('icon-theme-mode');
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            }
+            const loginBtn = document.querySelector('#outer-login-screen button[onclick="toggleThemeMode()"]');
+            if (loginBtn) {
+                const loginIcon = loginBtn.querySelector('i[data-lucide]');
+                if (loginIcon) {
+                    loginIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                }
+            }
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                try {
+                    lucide.createIcons();
+                } catch (e) {}
+            }
+        }
+
+        function applyThemeMode(mode) {
+            const saved = mode || safeStorageGet(THEME_KEY) || 'light';
+            const isDark = saved === 'dark';
+            const root = document.documentElement;
+            if (isDark) {
+                root.classList.add('dark');
+            } else {
+                root.classList.remove('dark');
+            }
+            safeStorageSet(THEME_KEY, isDark ? 'dark' : 'light');
+            syncThemeIconUI(isDark);
+        }
+
+        function toggleThemeMode() {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            applyThemeMode(isCurrentlyDark ? 'light' : 'dark');
+        }
+
+        function syncRoleBadgeUI() {
+            const roleKey = roleLabelsMap[appState.activeRole] ? appState.activeRole : 'utama';
+            appState.activeRole = roleKey;
+            const roleLabel = roleLabelsMap[roleKey];
+            const badgeEl = document.getElementById('badge-role-aktif');
+            const labelEl = document.getElementById('label-role-aktif');
+            if (badgeEl) badgeEl.textContent = roleLabel;
+            if (labelEl) labelEl.textContent = `(Mode: ${roleLabel})`;
+        }
+
+        function unlockAppShell(roleKey, displayUsername) {
+            appState.activeRole = roleLabelsMap[roleKey] ? roleKey : 'utama';
+            appState.isLoggedIn = true;
+            appState.loggedInUser = displayUsername || (DEFAULT_ACCOUNTS_CONFIG[appState.activeRole] && DEFAULT_ACCOUNTS_CONFIG[appState.activeRole].username) || 'Simbah';
+            saveState(appState, false);
+
+            const loginScreen = document.getElementById('outer-login-screen');
+            const appShell = document.getElementById('app-shell');
+            if (loginScreen) loginScreen.classList.add('hidden');
+            if (appShell) appShell.classList.remove('hidden');
+
+            syncRoleBadgeUI();
+            applyLogoToUI();
+
+            if (typeof refreshAllUI === 'function') {
+                refreshAllUI();
+            } else if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                try {
+                    lucide.createIcons();
+                } catch (e) {}
+            }
+
+            if (typeof tarikDataDariSpreadsheet === 'function') {
+                try {
+                    tarikDataDariSpreadsheet(false);
+                } catch (e) {}
+            }
+
+            showToast(`Selamat datang, ${appState.loggedInUser} (${roleLabelsMap[appState.activeRole]})`);
+        }
+
+        function handleOuterLoginSubmit(event) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+            }
+            const userInput = document.getElementById('outer-login-username');
+            const pinInput = document.getElementById('outer-login-pin');
+            const errEl = document.getElementById('outer-login-error');
+
+            const rawUsername = userInput ? userInput.value.trim() : '';
+            const rawPin = pinInput ? pinInput.value : '';
+
+            const matchedRole = resolveRoleFromUsername(rawUsername);
+            const expectedPin = matchedRole ? getAccountPin(matchedRole) : '';
+
+            if (!matchedRole || rawPin !== expectedPin) {
+                if (errEl) {
+                    errEl.textContent = 'Username atau Password / PIN tidak sesuai. Periksa kembali kredensial akun Anda.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+            }
+            if (pinInput) pinInput.value = '';
+            toggleOuterForgotPassword(false);
+            unlockAppShell(matchedRole, DEFAULT_ACCOUNTS_CONFIG[matchedRole].username);
+        }
+
+        function handleLoginAdminSubmit(event) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+            }
+            const userInput = document.getElementById('login-admin-username');
+            const pinInput = document.getElementById('login-admin-pin');
+            const errEl = document.getElementById('login-admin-error');
+
+            const rawUsername = userInput ? userInput.value.trim() : '';
+            const rawPin = pinInput ? pinInput.value : '';
+            const matchedRole = resolveRoleFromUsername(rawUsername);
+            const expectedPin = matchedRole ? getAccountPin(matchedRole) : '';
+
+            if (!matchedRole || rawPin !== expectedPin) {
+                if (errEl) {
+                    errEl.textContent = 'Username atau PIN / sandi admin tidak valid.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+            }
+            if (pinInput) pinInput.value = '';
+            if (typeof closeModal === 'function') {
+                closeModal('modal-login-admin');
+            }
+            unlockAppShell(matchedRole, DEFAULT_ACCOUNTS_CONFIG[matchedRole].username);
+        }
+
+        function toggleOuterForgotPassword(forceState) {
+            const panel = document.getElementById('outer-forgot-panel');
+            if (!panel) return;
+            const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !shouldShow);
+            if (shouldShow) {
+                const loginUser = document.getElementById('outer-login-username');
+                const resetUser = document.getElementById('outer-reset-username');
+                if (loginUser && resetUser && loginUser.value.trim() && !resetUser.value.trim()) {
+                    resetUser.value = loginUser.value.trim();
+                }
+            }
+        }
+
+        function handleOuterResetPassword() {
+            const userEl = document.getElementById('outer-reset-username');
+            const codeEl = document.getElementById('outer-reset-kode');
+            const newPinEl = document.getElementById('outer-reset-pin-baru');
+            const errEl = document.getElementById('outer-login-error');
+
+            const username = userEl ? userEl.value.trim() : '';
+            const code = codeEl ? codeEl.value.trim() : '';
+            const newPin = newPinEl ? newPinEl.value : '';
+
+            const roleKey = resolveRoleFromUsername(username);
+            if (!roleKey) {
+                showToast('Username akun tidak ditemukan.', 'error');
+                return;
+            }
+            if (code !== RECOVERY_CODE) {
+                showToast(`Kode pemulihan salah. Gunakan ${RECOVERY_CODE}.`, 'error');
+                return;
+            }
+            if (!newPin || newPin.length < 4) {
+                showToast('Password / PIN baru minimal 4 karakter.', 'error');
+                return;
+            }
+
+            setAccountPin(roleKey, newPin);
+            if (errEl) errEl.classList.add('hidden');
+            if (codeEl) codeEl.value = '';
+            if (newPinEl) newPinEl.value = '';
+            toggleOuterForgotPassword(false);
+
+            const loginUserInput = document.getElementById('outer-login-username');
+            if (loginUserInput) loginUserInput.value = DEFAULT_ACCOUNTS_CONFIG[roleKey].username;
+            showToast(`Password untuk akun ${DEFAULT_ACCOUNTS_CONFIG[roleKey].username} berhasil diperbarui!`);
+        }
+
+        function logoutAdminSession() {
+            appState.isLoggedIn = false;
+            saveState(appState, false);
+
+            const appShell = document.getElementById('app-shell');
+            const loginScreen = document.getElementById('outer-login-screen');
+            const pinInput = document.getElementById('outer-login-pin');
+            const errEl = document.getElementById('outer-login-error');
+
+            if (appShell) appShell.classList.add('hidden');
+            if (loginScreen) loginScreen.classList.remove('hidden');
+            if (pinInput) pinInput.value = '';
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+            }
+            showToast('Anda telah keluar dari sesi aplikasi.');
+        }
+
+        function initAuthAndThemeOnLoad() {
+            applyThemeMode();
+            applyLogoToUI();
+            syncRoleBadgeUI();
+
+            const loginScreen = document.getElementById('outer-login-screen');
+            const appShell = document.getElementById('app-shell');
+            if (appState && appState.isLoggedIn) {
+                if (loginScreen) loginScreen.classList.add('hidden');
+                if (appShell) appShell.classList.remove('hidden');
+                if (typeof refreshAllUI === 'function') {
+                    try {
+                        refreshAllUI();
+                    } catch (e) {}
+                }
+            } else {
+                if (appShell) appShell.classList.add('hidden');
+                if (loginScreen) loginScreen.classList.remove('hidden');
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAuthAndThemeOnLoad);
+        } else {
+            initAuthAndThemeOnLoad();
+        }
+
         function togglePasswordVisibility(inputId, btnEl) {
             const inputEl = document.getElementById(inputId);
             if (!inputEl) return;
@@ -1464,4 +1958,1337 @@
                 }
             }
         }
-// ... existing code ... -->
+
+        const namaBulanIndoList = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        function buildNamaBulanMap(centerYear = 2026, extraYears = []) {
+            const yearsSet = new Set([centerYear, centerYear + 1, centerYear + 2, ...extraYears]);
+            const sortedYears = Array.from(yearsSet).filter(y => Number.isFinite(y) && y >= 2026).sort((a, b) => a - b);
+            const map = {};
+            sortedYears.forEach(yr => {
+                namaBulanIndoList.forEach((bln, idx) => {
+                    const mm = String(idx + 1).padStart(2, '0');
+                    map[`${yr}-${mm}`] = `${bln} ${yr}`;
+                });
+            });
+            return map;
+        }
+
+        let namaBulanMap = buildNamaBulanMap(2026);
+
+        function getDefaultHargaTemplate() {
+            return [
+                { id: 'KAT-1', nama: 'Plastik PET / Botol Plastik Bersih', satuan: 'kg', harga: 3500 },
+                { id: 'KAT-2', nama: 'Kardus / Karton Kering', satuan: 'kg', harga: 2000 },
+                { id: 'KAT-3', nama: 'Kertas / Koran / HVS', satuan: 'kg', harga: 1800 },
+                { id: 'KAT-4', nama: 'Besi / Kaleng / Logam', satuan: 'kg', harga: 4500 },
+                { id: 'KAT-5', nama: 'Minyak Jelantah', satuan: 'liter', harga: 5000 }
+            ];
+        }
+
+        function createInitialState() {
+            return createEmptyAppState();
+        }
+
+        function loadState() {
+            return loadInitialState();
+        }
+
+        let chartKomposisiInstance = null;
+        let chartTrenInstance = null;
+
+        function saveState(stateObj, triggerSync = true) {
+            appState = stateObj;
+            safeStorageSet(STORAGE_KEY, JSON.stringify(appState));
+            if (triggerSync && appState.sheetConfig && appState.sheetConfig.autoSync) {
+                sinkronkanKeSpreadsheet(false);
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const isErr = type === 'error';
+            const isInfo = type === 'info';
+            const bgClass = isErr
+                ? 'bg-rose-600 text-white'
+                : isInfo
+                    ? 'bg-sky-700 text-white'
+                    : 'bg-emerald-700 text-white';
+            toast.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 fade-in ${bgClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function formatRupiah(num) {
+            const n = Number(num || 0);
+            return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+        }
+
+        function formatKg(num) {
+            const n = Number(num || 0);
+            return n.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' kg';
+        }
+
+        function getHargaBulan(monthKey) {
+            const key = monthKey || appState.selectedMonth || '2026-12';
+            if (!appState.hargaPerBulan[key] || !Array.isArray(appState.hargaPerBulan[key]) || appState.hargaPerBulan[key].length === 0) {
+                appState.hargaPerBulan[key] = getDefaultHargaTemplate();
+            }
+            return appState.hargaPerBulan[key];
+        }
+
+        function canEditData() {
+            return appState.role === 'utama' || appState.role === 'petugas';
+        }
+
+        function canEditHarga() {
+            return appState.role === 'utama';
+        }
+
+        function getAccountCredentials() {
+            const defaults = {
+                simbah: { username: 'Simbah', password: 'Rahasia29317!', role: 'utama', label: 'Simbah (Admin Utama)' },
+                petugas: { username: 'Petugas', password: 'Simbah 1234567', role: 'petugas', label: 'Petugas Timbang' },
+                warga: { username: 'Warga', password: 'simbah12', role: 'warga', label: 'View User Warga' }
+            };
+            try {
+                const raw = safeStorageGet(CUSTOM_PASSWORDS_KEY);
+                if (raw) {
+                    const custom = JSON.parse(raw);
+                    Object.keys(defaults).forEach(k => {
+                        if (custom && custom[k]) {
+                            defaults[k].password = String(custom[k]);
+                        }
+                    });
+                }
+            } catch (e) {}
+            return defaults;
+        }
+
+        function setAccountPassword(roleKey, newPassword) {
+            let custom = {};
+            try {
+                const raw = safeStorageGet(CUSTOM_PASSWORDS_KEY);
+                if (raw) custom = JSON.parse(raw) || {};
+            } catch (e) {}
+            custom[roleKey] = String(newPassword);
+            safeStorageSet(CUSTOM_PASSWORDS_KEY, JSON.stringify(custom));
+        }
+
+        function applyRolePermissionsUI() {
+            const roleBadge = document.getElementById('badge-role-aktif');
+            const roleLabel = document.getElementById('label-role-aktif');
+            const labelText = roleLabelsMap[appState.role] || 'View User Warga';
+            if (roleBadge) roleBadge.textContent = labelText;
+            if (roleLabel) roleLabel.textContent = `(Mode: ${labelText})`;
+
+            const canEdit = canEditData();
+            const btnNasabahBaru = document.getElementById('btn-nasabah-baru');
+            if (btnNasabahBaru) {
+                btnNasabahBaru.classList.toggle('hidden', !canEdit);
+            }
+        }
+
+        function unlockAppShell() {
+            appState.isAuthenticated = true;
+            saveState(appState, false);
+            const loginScreen = document.getElementById('outer-login-screen');
+            const appShell = document.getElementById('app-shell');
+            if (loginScreen) loginScreen.classList.add('hidden');
+            if (appShell) appShell.classList.remove('hidden');
+            applyRolePermissionsUI();
+            applyLogoToUI();
+            renderAll();
+            if (typeof tarikDataDariSpreadsheet === 'function') {
+                tarikDataDariSpreadsheet(false);
+            }
+        }
+
+        function logoutAdminSession() {
+            appState.isAuthenticated = false;
+            saveState(appState, false);
+            const loginScreen = document.getElementById('outer-login-screen');
+            const appShell = document.getElementById('app-shell');
+            const pinInput = document.getElementById('outer-login-pin');
+            if (pinInput) pinInput.value = '';
+            if (appShell) appShell.classList.add('hidden');
+            if (loginScreen) loginScreen.classList.remove('hidden');
+        }
+
+        function handleOuterLoginSubmit(event) {
+            event.preventDefault();
+            const userInput = document.getElementById('outer-login-username');
+            const pinInput = document.getElementById('outer-login-pin');
+            const errEl = document.getElementById('outer-login-error');
+            const username = (userInput ? userInput.value : '').trim();
+            const pin = pinInput ? pinInput.value : '';
+
+            const creds = getAccountCredentials();
+            const matchedKey = Object.keys(creds).find(
+                k => creds[k].username.toLowerCase() === username.toLowerCase() && creds[k].password === pin
+            );
+
+            if (!matchedKey) {
+                if (errEl) {
+                    errEl.textContent = 'Username atau Password / PIN tidak sesuai.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (errEl) errEl.classList.add('hidden');
+            appState.role = creds[matchedKey].role;
+            showToast(`Selamat datang, ${creds[matchedKey].label}!`);
+            unlockAppShell();
+        }
+
+        function handleLoginAdminSubmit(event) {
+            event.preventDefault();
+            const userInput = document.getElementById('login-admin-username');
+            const pinInput = document.getElementById('login-admin-pin');
+            const errEl = document.getElementById('login-admin-error');
+            const username = (userInput ? userInput.value : '').trim();
+            const pin = pinInput ? pinInput.value : '';
+
+            const creds = getAccountCredentials();
+            const matchedKey = Object.keys(creds).find(
+                k => creds[k].username.toLowerCase() === username.toLowerCase() && creds[k].password === pin
+            );
+
+            if (!matchedKey) {
+                if (errEl) {
+                    errEl.textContent = 'Username atau PIN admin tidak valid.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (errEl) errEl.classList.add('hidden');
+            appState.role = creds[matchedKey].role;
+            closeModal('modal-login-admin');
+            applyRolePermissionsUI();
+            renderAll();
+            showToast(`Beralih ke mode ${creds[matchedKey].label}`);
+        }
+
+        function toggleOuterForgotPassword(forceState) {
+            const panel = document.getElementById('outer-forgot-panel');
+            if (!panel) return;
+            if (typeof forceState === 'boolean') {
+                panel.classList.toggle('hidden', !forceState);
+            } else {
+                panel.classList.toggle('hidden');
+            }
+        }
+
+        function handleOuterResetPassword() {
+            const userEl = document.getElementById('outer-reset-username');
+            const kodeEl = document.getElementById('outer-reset-kode');
+            const pinBaruEl = document.getElementById('outer-reset-pin-baru');
+            const username = (userEl ? userEl.value : '').trim();
+            const kode = (kodeEl ? kodeEl.value : '').trim();
+            const pinBaru = pinBaruEl ? pinBaruEl.value : '';
+
+            if (kode !== RECOVERY_CODE) {
+                showToast('Kode pemulihan tidak sesuai!', 'error');
+                return;
+            }
+            if (!pinBaru || pinBaru.length < 4) {
+                showToast('Password / PIN baru minimal 4 karakter.', 'error');
+                return;
+            }
+
+            const creds = getAccountCredentials();
+            const matchedKey = Object.keys(creds).find(
+                k => creds[k].username.toLowerCase() === username.toLowerCase()
+            );
+            if (!matchedKey) {
+                showToast('Username akun tidak ditemukan.', 'error');
+                return;
+            }
+
+            setAccountPassword(matchedKey, pinBaru);
+            showToast(`Password untuk ${creds[matchedKey].username} berhasil diperbarui!`);
+            toggleOuterForgotPassword(false);
+            if (userEl) userEl.value = '';
+            if (kodeEl) kodeEl.value = '';
+            if (pinBaruEl) pinBaruEl.value = '';
+        }
+
+        function applyThemeMode() {
+            const savedTheme = safeStorageGet(THEME_KEY) || 'light';
+            const isDark = savedTheme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            const iconEl = document.getElementById('icon-theme-mode');
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            }
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        function toggleThemeMode() {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            safeStorageSet(THEME_KEY, isCurrentlyDark ? 'light' : 'dark');
+            applyThemeMode();
+            renderCharts();
+        }
+
+        // ==========================================
+        // NAVIGASI TAB UTAMA, TRANSAKSI & REKAPAN
+        // ==========================================
+        function switchMainTab(tabName) {
+            const validTabs = ['dashboard', 'input', 'rekapan', 'harga'];
+            const targetTab = validTabs.includes(tabName) ? tabName : 'dashboard';
+            appState.activeMainTab = targetTab;
+            saveState(appState, false);
+
+            validTabs.forEach(t => {
+                const panel = document.getElementById(`tab-panel-${t}`);
+                const btn = document.getElementById(`nav-tab-${t}`);
+                const isActive = t === targetTab;
+                if (panel) panel.classList.toggle('hidden', !isActive);
+                if (btn) {
+                    btn.classList.toggle('border-emerald-600', isActive);
+                    btn.classList.toggle('text-emerald-700', isActive);
+                    btn.classList.toggle('dark:text-emerald-400', isActive);
+                    btn.classList.toggle('font-bold', isActive);
+                    btn.classList.toggle('border-transparent', !isActive);
+                    btn.classList.toggle('text-slate-500', !isActive);
+                    btn.classList.toggle('dark:text-slate-400', !isActive);
+                    btn.classList.toggle('font-semibold', !isActive);
+                }
+            });
+
+            if (targetTab === 'dashboard') {
+                renderDashboard();
+                renderCharts();
+            } else if (targetTab === 'input') {
+                populateNasabahSelects();
+                renderRingkasanNasabahInput();
+                if (document.getElementById('container-item-timbang').children.length === 0) {
+                    tambahBarisItemTimbang();
+                }
+                updateEstimasiTimbang();
+                updateInfoSaldoTarik();
+            } else if (targetTab === 'rekapan') {
+                renderRekapanSection();
+            } else if (targetTab === 'harga') {
+                renderPengaturanHarga();
+            }
+
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        function switchTransactionTab(mode) {
+            const isSetor = mode !== 'tarik';
+            const formSetor = document.getElementById('form-setor');
+            const formTarik = document.getElementById('form-tarik');
+            const btnSetor = document.getElementById('tab-setor');
+            const btnTarik = document.getElementById('tab-tarik');
+
+            if (formSetor) formSetor.classList.toggle('hidden', !isSetor);
+            if (formTarik) formTarik.classList.toggle('hidden', isSetor);
+
+            if (btnSetor) {
+                btnSetor.className = isSetor
+                    ? 'py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-xs transition-all flex items-center justify-center gap-1.5'
+                    : 'py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5';
+            }
+            if (btnTarik) {
+                btnTarik.className = !isSetor
+                    ? 'py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 shadow-xs transition-all flex items-center justify-center gap-1.5'
+                    : 'py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5';
+            }
+            updateInfoSaldoTarik();
+        }
+
+        function switchRekapanSubtab(subtab) {
+            const valid = ['transaksi', 'kategori', 'bukubesar'];
+            const target = valid.includes(subtab) ? subtab : 'transaksi';
+            appState.activeRekapanSubtab = target;
+            saveState(appState, false);
+
+            const mapBtn = {
+                transaksi: 'subtab-rekapan-trx',
+                kategori: 'subtab-rekapan-kat',
+                bukubesar: 'subtab-rekapan-buku'
+            };
+            const mapView = {
+                transaksi: 'view-rekapan-transaksi',
+                kategori: 'view-rekapan-kategori',
+                bukubesar: 'view-rekapan-bukubesar'
+            };
+
+            valid.forEach(k => {
+                const viewEl = document.getElementById(mapView[k]);
+                const btnEl = document.getElementById(mapBtn[k]);
+                const active = k === target;
+                if (viewEl) viewEl.classList.toggle('hidden', !active);
+                if (btnEl) {
+                    btnEl.classList.toggle('bg-white', active);
+                    btnEl.classList.toggle('dark:bg-slate-900', active);
+                    btnEl.classList.toggle('text-emerald-700', active);
+                    btnEl.classList.toggle('dark:text-emerald-400', active);
+                    btnEl.classList.toggle('font-bold', active);
+                    btnEl.classList.toggle('shadow-2xs', active);
+                    btnEl.classList.toggle('text-slate-600', !active);
+                    btnEl.classList.toggle('dark:text-slate-400', !active);
+                    btnEl.classList.toggle('font-semibold', !active);
+                }
+            });
+            renderRekapanSection();
+        }
+
+        // ==========================================
+        // PERIODE BULAN, MODAL & RENDER DATA
+        // ==========================================
+        function populatePeriodeDropdown() {
+            const selectMain = document.getElementById('periode-bulan');
+            const selectRek = document.getElementById('filter-bulan-semua-rekapan');
+            const keys = Object.keys(namaBulanMap).sort();
+
+            if (selectMain) {
+                selectMain.innerHTML = keys.map(k => `<option value="${k}">${namaBulanMap[k]}</option>`).join('');
+                if (!namaBulanMap[appState.selectedMonth]) {
+                    appState.selectedMonth = keys[keys.length - 1] || '2026-12';
+                }
+                selectMain.value = appState.selectedMonth;
+            }
+
+            if (selectRek) {
+                const optionsHtml = ['<option value="ALL">Semua Bulan (Akumulasi)</option>']
+                    .concat(keys.map(k => `<option value="${k}">${namaBulanMap[k]}</option>`))
+                    .join('');
+                selectRek.innerHTML = optionsHtml;
+                const currentRek = appState.rekapanFilterMonth || appState.selectedMonth || 'ALL';
+                selectRek.value = (currentRek === 'ALL' || namaBulanMap[currentRek]) ? currentRek : 'ALL';
+                appState.rekapanFilterMonth = selectRek.value;
+            }
+
+            const labelBulan = namaBulanMap[appState.selectedMonth] || appState.selectedMonth;
+            document.querySelectorAll('.label-periode-dinamis').forEach(el => {
+                el.textContent = labelBulan;
+            });
+        }
+
+        function gantiPeriodeBulan() {
+            const sel = document.getElementById('periode-bulan');
+            if (!sel) return;
+            appState.selectedMonth = sel.value;
+            appState.rekapanFilterMonth = sel.value;
+            saveState(appState, false);
+            populatePeriodeDropdown();
+            const container = document.getElementById('container-item-timbang');
+            if (container) {
+                container.innerHTML = '';
+                tambahBarisItemTimbang();
+            }
+            renderAll();
+        }
+
+        function gantiFilterBulanSemuaRekapan() {
+            const sel = document.getElementById('filter-bulan-semua-rekapan');
+            if (!sel) return;
+            appState.rekapanFilterMonth = sel.value;
+            saveState(appState, false);
+            renderRekapanSection();
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (id === 'modal-spreadsheet-config') {
+                const cfg = appState.sheetConfig || {};
+                const appInput = document.getElementById('cfg-apps-script-url');
+                const tsvInput = document.getElementById('cfg-tsv-url');
+                const logoInput = document.getElementById('cfg-logo-url');
+                const autoSyncEl = document.getElementById('cfg-auto-sync');
+                const lastSyncEl = document.getElementById('cfg-last-sync');
+                if (appInput) appInput.value = cfg.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
+                if (tsvInput) tsvInput.value = cfg.tsvUrl || DEFAULT_TSV_URL;
+                if (logoInput) logoInput.value = cfg.logoUrl || DEFAULT_LOGO_PRIMARY_URL;
+                if (autoSyncEl) autoSyncEl.checked = cfg.autoSync !== false;
+                if (lastSyncEl) lastSyncEl.textContent = cfg.lastSyncAt || 'Belum tersinkron';
+                previewLogoInput();
+            }
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function computeNasabahSummary(nasabahId) {
+            const nPenimbangan = (appState.penimbangan || []).filter(p => p.nasabahId === nasabahId);
+            const nPenarikan = (appState.penarikan || []).filter(t => t.nasabahId === nasabahId);
+            const totalBerat = nPenimbangan.reduce((acc, p) => acc + Number(p.totalBerat || 0), 0);
+            const totalBruto = nPenimbangan.reduce((acc, p) => acc + Number(p.totalBruto || 0), 0);
+            const totalHak = nPenimbangan.reduce((acc, p) => acc + Number(p.hakNasabah || 0), 0);
+            const totalTarik = nPenarikan.reduce((acc, t) => acc + Number(t.nominal || 0), 0);
+            const saldoAkhir = totalHak - totalTarik;
+            return { totalBerat, totalBruto, totalHak, totalTarik, saldoAkhir };
+        }
+
+        function renderDashboard() {
+            const bulan = appState.selectedMonth;
+            const listBulan = (appState.penimbangan || []).filter(p => p.bulan === bulan);
+            const beratBulan = listBulan.reduce((a, b) => a + Number(b.totalBerat || 0), 0);
+            const brutoBulan = listBulan.reduce((a, b) => a + Number(b.totalBruto || 0), 0);
+            const hak70 = listBulan.reduce((a, b) => a + Number(b.hakNasabah || 0), 0);
+            const kelola20 = listBulan.reduce((a, b) => a + Number(b.hakPengelola || 0), 0);
+            const kas10 = listBulan.reduce((a, b) => a + Number(b.hakKasRT || 0), 0);
+
+            const totalSaldoMengendap = (appState.nasabah || []).reduce(
+                (acc, n) => acc + computeNasabahSummary(n.id).saldoAkhir,
+                0
+            );
+
+            const elBerat = document.getElementById('kpi-berat-bulan');
+            const elTrx = document.getElementById('kpi-trx-count');
+            const elBruto = document.getElementById('kpi-bruto-bulan');
+            const el70 = document.getElementById('kpi-nasabah-70');
+            const el20 = document.getElementById('kpi-pengelola-20');
+            const el10 = document.getElementById('kpi-kasrt-10');
+            const elSaldo = document.getElementById('kpi-saldo-mengendap');
+            const elNasabah = document.getElementById('kpi-total-nasabah');
+            const badgeTrx = document.getElementById('badge-tab-trx');
+            const badgeJenis = document.getElementById('badge-tab-jenis');
+
+            if (elBerat) elBerat.innerHTML = `${beratBulan.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} <span class="text-xs font-medium text-slate-500">kg</span>`;
+            if (elTrx) elTrx.textContent = `${listBulan.length} penimbangan`;
+            if (elBruto) elBruto.textContent = formatRupiah(brutoBulan);
+            if (el70) el70.textContent = formatRupiah(hak70);
+            if (el20) el20.textContent = formatRupiah(kelola20);
+            if (el10) el10.textContent = formatRupiah(kas10);
+            if (elSaldo) elSaldo.textContent = formatRupiah(totalSaldoMengendap);
+            if (elNasabah) elNasabah.textContent = `${(appState.nasabah || []).length} nasabah aktif`;
+            if (badgeTrx) badgeTrx.textContent = String(listBulan.length);
+            if (badgeJenis) badgeJenis.textContent = String(getHargaBulan(bulan).length);
+        }
+
+        function renderCharts() {
+            if (typeof Chart === 'undefined') return;
+            const bulan = appState.selectedMonth || '2026-12';
+            const listBulan = (appState.penimbangan || []).filter(p => p.bulan === bulan);
+
+            const mapKategori = {};
+            listBulan.forEach(p => {
+                (p.items || []).forEach(it => {
+                    const key = it.nama || 'Lainnya';
+                    mapKategori[key] = (mapKategori[key] || 0) + Number(it.berat || 0);
+                });
+            });
+
+            const labelsKat = Object.keys(mapKategori);
+            const dataKat = labelsKat.map(k => mapKategori[k]);
+            const palette = ['#059669', '#0d9488', '#d97706', '#0284c7', '#7c3aed', '#db2777'];
+
+            const ctxKomp = document.getElementById('chartKomposisiJenis');
+            if (ctxKomp) {
+                if (chartKomposisiInstance) chartKomposisiInstance.destroy();
+                chartKomposisiInstance = new Chart(ctxKomp, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labelsKat.length ? labelsKat : ['Belum Ada Data'],
+                        datasets: [{
+                            data: dataKat.length ? dataKat : [1],
+                            backgroundColor: dataKat.length ? labelsKat.map((_, i) => palette[i % palette.length]) : ['#cbd5e1'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            const legendEl = document.getElementById('legend-komposisi-jenis');
+            if (legendEl) {
+                if (!labelsKat.length) {
+                    legendEl.innerHTML = '<span class="col-span-2 text-slate-400">Belum ada penimbangan pada periode ini.</span>';
+                } else {
+                    legendEl.innerHTML = labelsKat.map((lbl, i) => `
+                        <div class="flex items-center gap-1.5 truncate">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[i % palette.length]}"></span>
+                            <span class="truncate text-slate-700 dark:text-slate-300 font-medium">${lbl}: <strong>${mapKategori[lbl].toLocaleString('id-ID')}</strong></span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const yearStr = bulan.split('-')[0] || '2026';
+            const lblTahun = document.getElementById('label-tahun-grafik');
+            if (lblTahun) lblTahun.textContent = `Jan – Des ${yearStr}`;
+
+            const tren70 = [];
+            const tren20 = [];
+            const tren10 = [];
+            const trenLabels = namaBulanIndoList.map(m => m.slice(0, 3));
+
+            for (let m = 1; m <= 12; m++) {
+                const mk = `${yearStr}-${String(m).padStart(2, '0')}`;
+                const rows = (appState.penimbangan || []).filter(p => p.bulan === mk);
+                tren70.push(rows.reduce((a, b) => a + Number(b.hakNasabah || 0), 0));
+                tren20.push(rows.reduce((a, b) => a + Number(b.hakPengelola || 0), 0));
+                tren10.push(rows.reduce((a, b) => a + Number(b.hakKasRT || 0), 0));
+            }
+
+            const ctxTren = document.getElementById('chartTrenBagiHasil');
+            if (ctxTren) {
+                if (chartTrenInstance) chartTrenInstance.destroy();
+                chartTrenInstance = new Chart(ctxTren, {
+                    type: 'bar',
+                    data: {
+                        labels: trenLabels,
+                        datasets: [
+                            { label: 'Nasabah (70%)', data: tren70, backgroundColor: '#10b981', borderRadius: 4 },
+                            { label: 'Pengelola (20%)', data: tren20, backgroundColor: '#f59e0b', borderRadius: 4 },
+                            { label: 'Kas RT (10%)', data: tren10, backgroundColor: '#0ea5e9', borderRadius: 4 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { stacked: true },
+                            y: { stacked: true, beginAtZero: true }
+                        }
+                    }
+                });
+            }
+        }
+
+        function populateNasabahSelects() {
+            const list = appState.nasabah || [];
+            const opts = list.length
+                ? list.map(n => `<option value="${n.id}">${n.id} — ${n.nama} (${n.rt || 'RT 12'})</option>`).join('')
+                : '<option value="">Belum ada nasabah terdaftar</option>';
+
+            const selSetor = document.getElementById('setor-nasabah');
+            const selTarik = document.getElementById('tarik-nasabah');
+            if (selSetor) selSetor.innerHTML = opts;
+            if (selTarik) selTarik.innerHTML = opts;
+
+            const tglSetor = document.getElementById('setor-tanggal');
+            const tglTarik = document.getElementById('tarik-tanggal');
+            const defaultDate = `${appState.selectedMonth || '2026-12'}-11`;
+            if (tglSetor && !tglSetor.value) tglSetor.value = defaultDate;
+            if (tglTarik && !tglTarik.value) tglTarik.value = defaultDate;
+        }
+
+        function tambahBarisItemTimbang() {
+            const container = document.getElementById('container-item-timbang');
+            if (!container) return;
+            const hargaList = getHargaBulan(appState.selectedMonth);
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-200/80 dark:border-slate-700 item-timbang-row';
+            row.innerHTML = `
+                <div class="col-span-6">
+                    <select onchange="updateEstimasiTimbang()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-medium timbang-kat">
+                        ${hargaList.map(h => `<option value="${h.id}" data-harga="${h.harga}" data-satuan="${h.satuan}" data-nama="${h.nama}">${h.nama} (Rp ${Number(h.harga).toLocaleString('id-ID')}/${h.satuan})</option>`).join('')}
+                    </select>
+                </div>
+                <div class="col-span-4">
+                    <input type="number" step="0.01" min="0.01" oninput="updateEstimasiTimbang()" placeholder="Berat / Jml" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs font-bold timbang-berat">
+                </div>
+                <div class="col-span-2 text-center">
+                    <button type="button" onclick="this.closest('.item-timbang-row').remove(); updateEstimasiTimbang();" class="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg" title="Hapus baris">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(row);
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+            updateEstimasiTimbang();
+        }
+
+        function updateEstimasiTimbang() {
+            const rows = document.querySelectorAll('#container-item-timbang .item-timbang-row');
+            let totalBerat = 0;
+            let totalBruto = 0;
+
+            rows.forEach(r => {
+                const sel = r.querySelector('.timbang-kat');
+                const inp = r.querySelector('.timbang-berat');
+                const berat = parseFloat(inp ? inp.value : 0) || 0;
+                const harga = sel && sel.selectedOptions[0] ? (parseFloat(sel.selectedOptions[0].dataset.harga) || 0) : 0;
+                totalBerat += berat;
+                totalBruto += Math.round(berat * harga);
+            });
+
+            const hak70 = Math.round(totalBruto * 0.7);
+            const kelola20 = Math.round(totalBruto * 0.2);
+            const kas10 = totalBruto - hak70 - kelola20;
+
+            const elBerat = document.getElementById('estimasi-total-berat');
+            const elBruto = document.getElementById('estimasi-bruto');
+            const el70 = document.getElementById('simulasi-70');
+            const el20 = document.getElementById('simulasi-20');
+            const el10 = document.getElementById('simulasi-10');
+
+            if (elBerat) elBerat.textContent = `${totalBerat.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} kg`;
+            if (elBruto) elBruto.textContent = formatRupiah(totalBruto);
+            if (el70) el70.textContent = formatRupiah(hak70);
+            if (el20) el20.textContent = formatRupiah(kelola20);
+            if (el10) el10.textContent = formatRupiah(kas10);
+        }
+
+        function updateInfoSaldoTarik() {
+            const sel = document.getElementById('tarik-nasabah');
+            const elSaldo = document.getElementById('info-saldo-tersedia');
+            if (!sel || !elSaldo) return;
+            const id = sel.value;
+            if (!id) {
+                elSaldo.textContent = 'Rp 0';
+                return;
+            }
+            const sum = computeNasabahSummary(id);
+            elSaldo.textContent = formatRupiah(Math.max(0, sum.saldoAkhir));
+        }
+
+        function tarikSemuaSaldo() {
+            const sel = document.getElementById('tarik-nasabah');
+            const inp = document.getElementById('tarik-nominal');
+            if (!sel || !inp || !sel.value) return;
+            const sum = computeNasabahSummary(sel.value);
+            inp.value = Math.max(0, Math.round(sum.saldoAkhir));
+        }
+
+        function renderRingkasanNasabahInput() {
+            const wrap = document.getElementById('ringkasan-nasabah-input');
+            if (!wrap) return;
+            const list = appState.nasabah || [];
+            if (!list.length) {
+                wrap.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center">Belum ada nasabah. Klik <strong>+ Nasabah Baru</strong> untuk mendaftarkan warga.</p>';
+                return;
+            }
+            wrap.innerHTML = list.map(n => {
+                const sum = computeNasabahSummary(n.id);
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800 dark:text-white">${n.nama}</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">${n.id} • ${n.rt || 'RT 12'}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${formatRupiah(sum.saldoAkhir)}</p>
+                            <p class="text-[10px] text-slate-400">${formatKg(sum.totalBerat)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRekapanSection() {
+            const filterVal = appState.rekapanFilterMonth || appState.selectedMonth || 'ALL';
+            const listTimbang = filterVal === 'ALL'
+                ? (appState.penimbangan || [])
+                : (appState.penimbangan || []).filter(p => p.bulan === filterVal);
+
+            const totalBerat = listTimbang.reduce((a, b) => a + Number(b.totalBerat || 0), 0);
+            const totalBruto = listTimbang.reduce((a, b) => a + Number(b.totalBruto || 0), 0);
+            const total70 = listTimbang.reduce((a, b) => a + Number(b.hakNasabah || 0), 0);
+            const total20 = listTimbang.reduce((a, b) => a + Number(b.hakPengelola || 0), 0);
+            const total10 = listTimbang.reduce((a, b) => a + Number(b.hakKasRT || 0), 0);
+
+            const pLbl = document.getElementById('rek-summary-periode');
+            const tLbl = document.getElementById('rek-summary-trx');
+            const bLbl = document.getElementById('rek-summary-berat');
+            const brLbl = document.getElementById('rek-summary-bruto');
+            const s70 = document.getElementById('rek-summary-70');
+            const s20 = document.getElementById('rek-summary-20');
+            const s10 = document.getElementById('rek-summary-10');
+
+            if (pLbl) pLbl.textContent = filterVal === 'ALL' ? 'Semua Bulan' : (namaBulanMap[filterVal] || filterVal);
+            if (tLbl) tLbl.textContent = `${listTimbang.length} penimbangan`;
+            if (bLbl) bLbl.textContent = formatKg(totalBerat);
+            if (brLbl) brLbl.textContent = formatRupiah(totalBruto);
+            if (s70) s70.textContent = formatRupiah(total70);
+            if (s20) s20.textContent = formatRupiah(total20);
+            if (s10) s10.textContent = formatRupiah(total10);
+
+            const tbody = document.getElementById('tbody-rekapan-bulanan');
+            const tfoot = document.getElementById('tfoot-rekapan-bulanan');
+            if (tbody) {
+                if (!listTimbang.length) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada data penimbangan untuk periode ini.</td></tr>';
+                } else {
+                    tbody.innerHTML = listTimbang.map(p => {
+                        const nas = (appState.nasabah || []).find(n => n.id === p.nasabahId);
+                        const rincian = (p.items || []).map(it => `${it.nama} (${it.berat} ${it.satuan || 'kg'})`).join(', ');
+                        return `
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="py-3 px-4 font-mono text-xs">${p.tanggal || '-'}</td>
+                                <td class="py-3 px-4 font-semibold">${nas ? nas.nama : p.nasabahId} <span class="text-xs text-slate-400">(${nas ? (nas.rt || 'RT 12') : ''})</span></td>
+                                <td class="py-3 px-4 text-xs text-slate-600 dark:text-slate-300">${rincian || '-'}</td>
+                                <td class="py-3 px-4 text-right font-semibold">${formatKg(p.totalBerat)}</td>
+                                <td class="py-3 px-4 text-right font-bold">${formatRupiah(p.totalBruto)}</td>
+                                <td class="py-3 px-4 text-right font-bold text-emerald-700 dark:text-emerald-400">${formatRupiah(p.hakNasabah)}</td>
+                                <td class="py-3 px-4 text-right font-semibold text-amber-700 dark:text-amber-400">${formatRupiah(p.hakPengelola)}</td>
+                                <td class="py-3 px-4 text-right font-semibold text-sky-700 dark:text-sky-400">${formatRupiah(p.hakKasRT)}</td>
+                                <td class="py-3 px-4 text-center no-print">-</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+            if (tfoot) {
+                tfoot.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="py-3 px-4">Total Keseluruhan</td>
+                        <td class="py-3 px-4 text-right">${formatKg(totalBerat)}</td>
+                        <td class="py-3 px-4 text-right">${formatRupiah(totalBruto)}</td>
+                        <td class="py-3 px-4 text-right text-emerald-700 dark:text-emerald-400">${formatRupiah(total70)}</td>
+                        <td class="py-3 px-4 text-right text-amber-700 dark:text-amber-400">${formatRupiah(total20)}</td>
+                        <td class="py-3 px-4 text-right text-sky-700 dark:text-sky-400">${formatRupiah(total10)}</td>
+                        <td class="py-3 px-4 no-print"></td>
+                    </tr>
+                `;
+            }
+
+            renderRekapanKategori(listTimbang);
+            renderTableNasabah(filterVal);
+        }
+
+        function renderRekapanKategori(listTimbang) {
+            const tbody = document.getElementById('tbody-rekapan-kategori');
+            const tfoot = document.getElementById('tfoot-rekapan-kategori');
+            if (!tbody) return;
+
+            const mapKat = {};
+            (listTimbang || []).forEach(p => {
+                (p.items || []).forEach(it => {
+                    const key = it.nama || 'Lainnya';
+                    if (!mapKat[key]) {
+                        mapKat[key] = { nama: key, satuan: it.satuan || 'kg', harga: Number(it.harga || 0), berat: 0, bruto: 0 };
+                    }
+                    const b = Number(it.berat || 0);
+                    const sub = it.subtotal != null ? Number(it.subtotal) : Math.round(b * Number(it.harga || 0));
+                    mapKat[key].berat += b;
+                    mapKat[key].bruto += sub;
+                });
+            });
+
+            const rows = Object.values(mapKat);
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data kategori sampah pada filter ini.</td></tr>';
+                if (tfoot) tfoot.innerHTML = '';
+                return;
+            }
+
+            let sumBerat = 0, sumBruto = 0, sum70 = 0, sum20 = 0, sum10 = 0;
+            tbody.innerHTML = rows.map(r => {
+                const h70 = Math.round(r.bruto * 0.7);
+                const h20 = Math.round(r.bruto * 0.2);
+                const h10 = r.bruto - h70 - h20;
+                sumBerat += r.berat;
+                sumBruto += r.bruto;
+                sum70 += h70;
+                sum20 += h20;
+                sum10 += h10;
+                return `
+                    <tr>
+                        <td class="py-3 px-5 font-bold">${r.nama}</td>
+                        <td class="py-3 px-5 text-right">${formatRupiah(r.harga)} / ${r.satuan}</td>
+                        <td class="py-3 px-5 text-right font-semibold">${r.berat.toLocaleString('id-ID')} ${r.satuan}</td>
+                        <td class="py-3 px-5 text-right font-bold">${formatRupiah(r.bruto)}</td>
+                        <td class="py-3 px-5 text-right font-bold text-emerald-700 dark:text-emerald-400">${formatRupiah(h70)}</td>
+                        <td class="py-3 px-5 text-right font-semibold text-amber-700 dark:text-amber-400">${formatRupiah(h20)}</td>
+                        <td class="py-3 px-5 text-right font-semibold text-sky-700 dark:text-sky-400">${formatRupiah(h10)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (tfoot) {
+                tfoot.innerHTML = `
+                    <tr>
+                        <td colspan="2" class="py-3 px-5">Total Per Jenis</td>
+                        <td class="py-3 px-5 text-right">${sumBerat.toLocaleString('id-ID')}</td>
+                        <td class="py-3 px-5 text-right">${formatRupiah(sumBruto)}</td>
+                        <td class="py-3 px-5 text-right text-emerald-700 dark:text-emerald-400">${formatRupiah(sum70)}</td>
+                        <td class="py-3 px-5 text-right text-amber-700 dark:text-amber-400">${formatRupiah(sum20)}</td>
+                        <td class="py-3 px-5 text-right text-sky-700 dark:text-sky-400">${formatRupiah(sum10)}</td>
+                    </tr>
+                `;
+            }
+        }
+
+        function renderTableNasabah(filterMonthOverride) {
+            const tbody = document.getElementById('tbody-nasabah');
+            const infoEl = document.getElementById('table-count-info');
+            const footerSaldoEl = document.getElementById('footer-total-saldo-all');
+            if (!tbody) return;
+
+            const q = ((document.getElementById('search-nasabah') && document.getElementById('search-nasabah').value) || '').trim().toLowerCase();
+            const hadirFilter = (document.getElementById('filter-kehadiran') && document.getElementById('filter-kehadiran').value) || 'ALL';
+            const bulanCek = filterMonthOverride || appState.rekapanFilterMonth || appState.selectedMonth;
+
+            const hadirIds = new Set(
+                (appState.penimbangan || [])
+                    .filter(p => bulanCek === 'ALL' || p.bulan === bulanCek)
+                    .map(p => p.nasabahId)
+            );
+
+            const filtered = (appState.nasabah || []).filter(n => {
+                const matchQuery = !q || n.nama.toLowerCase().includes(q) || n.id.toLowerCase().includes(q);
+                const isHadir = hadirIds.has(n.id);
+                const matchHadir = hadirFilter === 'ALL'
+                    || (hadirFilter === 'HADIR' && isHadir)
+                    || (hadirFilter === 'TIDAK_HADIR' && !isHadir);
+                return matchQuery && matchHadir;
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada data nasabah yang cocok.</td></tr>';
+                if (infoEl) infoEl.textContent = 'Menampilkan 0 nasabah';
+                if (footerSaldoEl) footerSaldoEl.textContent = 'Rp 0';
+                return;
+            }
+
+            let totalSaldoAll = 0;
+            tbody.innerHTML = filtered.map(n => {
+                const sum = computeNasabahSummary(n.id);
+                totalSaldoAll += sum.saldoAkhir;
+                const hadir = hadirIds.has(n.id);
+                return `
+                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                        <td class="py-3 px-4 font-mono text-xs font-bold">${n.id}</td>
+                        <td class="py-3 px-4 font-bold">${n.nama} <span class="text-xs font-normal text-slate-400">(${n.rt || 'RT 12'})</span></td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${hadir ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">
+                                ${hadir ? 'Hadir' : 'Tidak Hadir'}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-semibold">${formatKg(sum.totalBerat)}</td>
+                        <td class="py-3 px-4 text-right">${formatRupiah(sum.totalBruto)}</td>
+                        <td class="py-3 px-4 text-right font-bold text-emerald-700 dark:text-emerald-400">${formatRupiah(sum.totalHak)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-amber-700 dark:text-amber-400">${formatRupiah(sum.totalTarik)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold">${formatRupiah(sum.saldoAkhir)}</td>
+                        <td class="py-3 px-4 text-center no-print">-</td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (infoEl) infoEl.textContent = `Menampilkan ${filtered.length} dari ${(appState.nasabah || []).length} nasabah`;
+            if (footerSaldoEl) footerSaldoEl.textContent = formatRupiah(totalSaldoAll);
+        }
+
+        function renderPengaturanHarga() {
+            const tbody = document.getElementById('tbody-pengaturan-harga');
+            const badge = document.getElementById('badge-status-custom-harga');
+            const banner = document.getElementById('status-harga-banner');
+            if (!tbody) return;
+
+            const bulan = appState.selectedMonth || '2026-12';
+            const list = getHargaBulan(bulan);
+            const isCustom = !!(appState.customHargaFlags && appState.customHargaFlags[bulan]);
+
+            if (badge) {
+                badge.textContent = isCustom ? 'Harga Disesuaikan' : 'Template Default';
+            }
+            if (banner) {
+                banner.textContent = isCustom ? 'Harga Khusus Periode' : 'Template Harga Default';
+            }
+
+            tbody.innerHTML = list.map((item, idx) => `
+                <tr>
+                    <td class="py-2.5 px-4 text-center text-xs font-bold text-slate-400">${idx + 1}</td>
+                    <td class="py-2.5 px-4 font-semibold text-slate-800 dark:text-slate-100">${item.nama}</td>
+                    <td class="py-2.5 px-4 text-xs font-semibold text-slate-600 dark:text-slate-300">per ${item.satuan || 'kg'}</td>
+                    <td class="py-2.5 px-4">
+                        <input type="number" min="0" step="50" value="${Number(item.harga || 0)}" onchange="updateHargaItemBulan('${item.id}', this.value)" class="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
+                    </td>
+                    <td class="py-2.5 px-4 text-center">
+                        <button type="button" onclick="hapusJenisSampah('${item.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg" title="Hapus jenis sampah">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        function updateHargaItemBulan(itemId, val) {
+            const bulan = appState.selectedMonth;
+            const list = getHargaBulan(bulan);
+            const target = list.find(h => h.id === itemId);
+            if (!target) return;
+            target.harga = Math.max(0, Number(val || 0));
+            appState.customHargaFlags[bulan] = true;
+            saveState(appState, true);
+            renderDashboard();
+            showToast('Harga jenis sampah diperbarui.');
+        }
+
+        function hapusJenisSampah(itemId) {
+            const bulan = appState.selectedMonth;
+            const list = getHargaBulan(bulan);
+            appState.hargaPerBulan[bulan] = list.filter(h => h.id !== itemId);
+            appState.customHargaFlags[bulan] = true;
+            saveState(appState, true);
+            renderPengaturanHarga();
+            renderDashboard();
+            showToast('Jenis sampah dihapus.');
+        }
+
+        function tambahJenisSampahBaru(event) {
+            event.preventDefault();
+            const namaEl = document.getElementById('new-jenis-nama');
+            const satEl = document.getElementById('new-jenis-satuan');
+            const harEl = document.getElementById('new-jenis-harga');
+            const nama = (namaEl ? namaEl.value : '').trim();
+            const satuan = satEl ? satEl.value : 'kg';
+            const harga = Number(harEl ? harEl.value : 0);
+            if (!nama || harga <= 0) return;
+
+            const bulan = appState.selectedMonth;
+            const list = getHargaBulan(bulan);
+            list.push({
+                id: 'KAT-' + Date.now(),
+                nama,
+                satuan,
+                harga
+            });
+            appState.customHargaFlags[bulan] = true;
+            saveState(appState, true);
+            if (namaEl) namaEl.value = '';
+            if (harEl) harEl.value = '';
+            renderPengaturanHarga();
+            renderDashboard();
+            showToast(`Jenis "${nama}" ditambahkan!`);
+        }
+
+        function salinHargaBulanSebelumnya() {
+            const keys = Object.keys(namaBulanMap).sort();
+            const idx = keys.indexOf(appState.selectedMonth);
+            if (idx <= 0) {
+                showToast('Tidak ada bulan sebelumnya.', 'info');
+                return;
+            }
+            const prevKey = keys[idx - 1];
+            const prevList = appState.hargaPerBulan[prevKey];
+            if (!prevList || !prevList.length) {
+                showToast(`Belum ada daftar harga pada ${namaBulanMap[prevKey]}.`, 'info');
+                return;
+            }
+            appState.hargaPerBulan[appState.selectedMonth] = prevList.map((it, i) => ({
+                ...it,
+                id: 'KAT-' + Date.now() + '-' + i
+            }));
+            appState.customHargaFlags[appState.selectedMonth] = true;
+            saveState(appState, true);
+            renderPengaturanHarga();
+            showToast(`Harga disalin dari ${namaBulanMap[prevKey]}.`);
+        }
+
+        function handleOpenNasabahBaru() {
+            if (!canEditData()) {
+                showToast('Mode View User Warga hanya dapat melihat data.', 'info');
+                return;
+            }
+            openModal('modal-nasabah-baru');
+        }
+
+        function handleTambahNasabah(event) {
+            event.preventDefault();
+            const nama = (document.getElementById('baru-nama').value || '').trim();
+            const jk = document.getElementById('baru-jk').value || 'Perempuan';
+            const nik = (document.getElementById('baru-nik').value || '').trim() || '-';
+            const rt = (document.getElementById('baru-rt').value || '').trim() || 'RT 12';
+            const rw = (document.getElementById('baru-rw').value || '').trim() || 'RW 02';
+            const hp = (document.getElementById('baru-hp').value || '').trim() || '-';
+            const alamat = (document.getElementById('baru-alamat').value || '').trim();
+            if (!nama || !alamat) return;
+
+            const nextNum = (appState.nasabah || []).length + 1;
+            const id = `BS-2026-${String(nextNum).padStart(3, '0')}`;
+            appState.nasabah.push({ id, nama, jenisKelamin: jk, nik, rt, rw, alamat, hp });
+            saveState(appState, true);
+            closeModal('modal-nasabah-baru');
+            event.target.reset();
+            populateNasabahSelects();
+            renderRingkasanNasabahInput();
+            renderTableNasabah();
+            renderDashboard();
+            showToast(`Nasabah "${nama}" berhasil didaftarkan!`);
+        }
+
+        function handleSetorSubmit(event) {
+            event.preventDefault();
+            if (!canEditData()) {
+                showToast('Mode View User Warga tidak dapat menambah transaksi.', 'info');
+                return;
+            }
+            const nasabahId = document.getElementById('setor-nasabah').value;
+            const tanggal = document.getElementById('setor-tanggal').value;
+            if (!nasabahId || !tanggal) return;
+
+            const rows = document.querySelectorAll('#container-item-timbang .item-timbang-row');
+            const items = [];
+            let totalBerat = 0;
+            let totalBruto = 0;
+
+            rows.forEach(r => {
+                const sel = r.querySelector('.timbang-kat');
+                const inp = r.querySelector('.timbang-berat');
+                const berat = parseFloat(inp ? inp.value : 0) || 0;
+                if (berat > 0 && sel && sel.selectedOptions[0]) {
+                    const opt = sel.selectedOptions[0];
+                    const harga = parseFloat(opt.dataset.harga) || 0;
+                    const satuan = opt.dataset.satuan || 'kg';
+                    const nama = opt.dataset.nama || opt.textContent;
+                    const subtotal = Math.round(berat * harga);
+                    items.push({ id: sel.value, nama, satuan, harga, berat, subtotal });
+                    totalBerat += berat;
+                    totalBruto += subtotal;
+                }
+            });
+
+            if (!items.length || totalBruto <= 0) {
+                showToast('Masukkan berat sampah terlebih dahulu.', 'error');
+                return;
+            }
+
+            const hakNasabah = Math.round(totalBruto * 0.7);
+            const hakPengelola = Math.round(totalBruto * 0.2);
+            const hakKasRT = totalBruto - hakNasabah - hakPengelola;
+            const bulan = (tanggal && tanggal.length >= 7) ? tanggal.slice(0, 7) : appState.selectedMonth;
+
+            appState.penimbangan.push({
+                id: 'TMB-' + Date.now(),
+                bulan,
+                tanggal,
+                nasabahId,
+                items,
+                totalBerat,
+                totalBruto,
+                hakNasabah,
+                hakPengelola,
+                hakKasRT
+            });
+
+            saveState(appState, true);
+            document.getElementById('container-item-timbang').innerHTML = '';
+            tambahBarisItemTimbang();
+            renderAll();
+            showToast('Penimbangan berhasil disimpan!');
+        }
+
+        function handleTarikSubmit(event) {
+            event.preventDefault();
+            if (!canEditData()) {
+                showToast('Mode View User Warga tidak dapat mencairkan saldo.', 'info');
+                return;
+            }
+            const nasabahId = document.getElementById('tarik-nasabah').value;
+            const nominal = Number(document.getElementById('tarik-nominal').value || 0);
+            const tanggal = document.getElementById('tarik-tanggal').value;
+            const keterangan = (document.getElementById('tarik-keterangan').value || '').trim();
+            if (!nasabahId || nominal <= 0) return;
+
+            const sum = computeNasabahSummary(nasabahId);
+            if (nominal > sum.saldoAkhir) {
+                showToast(`Saldo tidak mencukupi (tersedia ${formatRupiah(sum.saldoAkhir)}).`, 'error');
+                return;
+            }
+
+            appState.penarikan.push({
+                id: 'TRK-' + Date.now(),
+                nasabahId,
+                tanggal,
+                nominal,
+                keterangan
+            });
+
+            saveState(appState, true);
+            document.getElementById('tarik-nominal').value = '';
+            document.getElementById('tarik-keterangan').value = '';
+            renderAll();
+            updateInfoSaldoTarik();
+            showToast('Penarikan saldo berhasil dicatat!');
+        }
+
+        function handleSimpanKonfigurasiSheet(event) {
+            event.preventDefault();
+            const appUrl = (document.getElementById('cfg-apps-script-url').value || '').trim();
+            const tsvUrl = (document.getElementById('cfg-tsv-url').value || '').trim();
+            const logoUrl = (document.getElementById('cfg-logo-url').value || '').trim();
+            const autoSync = document.getElementById('cfg-auto-sync').checked;
+
+            appState.sheetConfig = {
+                ...(appState.sheetConfig || {}),
+                appsScriptUrl: appUrl || DEFAULT_APPS_SCRIPT_URL,
+                tsvUrl: tsvUrl || DEFAULT_TSV_URL,
+                logoUrl: logoUrl || DEFAULT_LOGO_PRIMARY_URL,
+                autoSync
+            };
+            saveState(appState, false);
+            applyLogoToUI();
+            closeModal('modal-spreadsheet-config');
+            showToast('Pengaturan Sheet & Logo disimpan.');
+        }
+
+        function sinkronkanKeSpreadsheet(showFeedback = true) {
+            const url = (appState.sheetConfig && appState.sheetConfig.appsScriptUrl) || DEFAULT_APPS_SCRIPT_URL;
+            if (!url) return Promise.resolve();
+
+            const payload = {
+                action: 'syncAll',
+                data: {
+                    nasabah: appState.nasabah || [],
+                    hargaPerBulan: appState.hargaPerBulan || {},
+                    penimbangan: appState.penimbangan || [],
+                    penarikan: appState.penarikan || [],
+                    customHargaFlags: appState.customHargaFlags || {}
+                }
+            };
+
+            return fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                const nowStr = new Date().toLocaleString('id-ID');
+                appState.sheetConfig.lastSyncAt = nowStr;
+                saveState(appState, false);
+                const lastEl = document.getElementById('cfg-last-sync');
+                if (lastEl) lastEl.textContent = nowStr;
+                if (showFeedback) showToast('Permintaan sinkronisasi dikirim ke Google Sheets.');
+            }).catch(() => {
+                if (showFeedback) showToast('Gagal mengirim ke Google Sheets.', 'error');
+            });
+        }
+
+        function tarikDataDariSpreadsheet(showFeedback = true) {
+            const url = (appState.sheetConfig && appState.sheetConfig.appsScriptUrl) || DEFAULT_APPS_SCRIPT_URL;
+            if (!url) return Promise.resolve();
+
+            return fetch(`${url}?action=getAll`)
+                .then(res => res.json())
+                .then(json => {
+                    if (json && json.ok && json.data) {
+                        if (Array.isArray(json.data.nasabah)) appState.nasabah = json.data.nasabah;
+                        if (json.data.hargaPerBulan && typeof json.data.hargaPerBulan === 'object' && Object.keys(json.data.hargaPerBulan).length > 0) {
+                            appState.hargaPerBulan = json.data.hargaPerBulan;
+                        }
+                        if (Array.isArray(json.data.penimbangan)) appState.penimbangan = json.data.penimbangan;
+                        if (Array.isArray(json.data.penarikan)) appState.penarikan = json.data.penarikan;
+                        if (json.data.customHargaFlags && typeof json.data.customHargaFlags === 'object') {
+                            appState.customHargaFlags = json.data.customHargaFlags;
+                        }
+                        appState.sheetConfig.lastSyncAt = new Date().toLocaleString('id-ID');
+                        saveState(appState, false);
+                        renderAll();
+                        if (showFeedback) showToast('Data berhasil dimuat ulang dari Google Spreadsheet.');
+                    }
+                })
+                .catch(() => {
+                    if (showFeedback) showToast('Belum dapat menarik data online, memakai cache lokal.', 'info');
+                });
+        }
+
+        function downloadRekapanPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Library PDF belum termuat.', 'error');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const filterVal = appState.rekapanFilterMonth || appState.selectedMonth;
+            const judulPeriode = filterVal === 'ALL' ? 'Semua Bulan' : (namaBulanMap[filterVal] || filterVal);
+            doc.setFontSize(14);
+            doc.text(`REKAPAN BANK SAMPAH SIMBAH - ${judulPeriode}`, 14, 16);
+
+            const rows = (filterVal === 'ALL'
+                ? (appState.penimbangan || [])
+                : (appState.penimbangan || []).filter(p => p.bulan === filterVal)
+            ).map(p => {
+                const nas = (appState.nasabah || []).find(n => n.id === p.nasabahId);
+                return [
+                    p.tanggal || '-',
+                    nas ? nas.nama : p.nasabahId,
+                    formatKg(p.totalBerat),
+                    formatRupiah(p.totalBruto),
+                    formatRupiah(p.hakNasabah)
+                ];
+            });
+
+            if (typeof doc.autoTable === 'function') {
+                doc.autoTable({
+                    head: [['Tanggal', 'Nasabah', 'Berat', 'Bruto', 'Nasabah (70%)']],
+                    body: rows,
+                    startY: 24
+                });
+            }
+            doc.save(`Rekapan-SIMBAH-${filterVal}.pdf`);
+        }
+
+        function resetKeDataAwal() {
+            const fresh = createInitialState();
+            fresh.isAuthenticated = true;
+            fresh.role = appState.role;
+            saveState(fresh, false);
+            closeModal('modal-reset');
+            renderAll();
+            showToast('Data dikembalikan ke kondisi awal kosong.');
+        }
+
+        function renderAll() {
+            populatePeriodeDropdown();
+            populateNasabahSelects();
+            renderDashboard();
+            renderCharts();
+            renderRingkasanNasabahInput();
+            renderRekapanSection();
+            renderPengaturanHarga();
+            applyLogoToUI();
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            applyThemeMode();
+            applyLogoToUI();
+            populatePeriodeDropdown();
+            if (appState.isAuthenticated) {
+                const loginScreen = document.getElementById('outer-login-screen');
+                const appShell = document.getElementById('app-shell');
+                if (loginScreen) loginScreen.classList.add('hidden');
+                if (appShell) appShell.classList.remove('hidden');
+                applyRolePermissionsUI();
+                renderAll();
+                tarikDataDariSpreadsheet(false);
+            }
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
