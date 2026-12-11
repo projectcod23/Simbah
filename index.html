@@ -87,6 +87,27 @@
             box-shadow: 0 12px 26px -8px rgba(5, 150, 105, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
             border-color: rgba(16, 185, 129, 0.45);
         }
+        .periode-select-sharp {
+            background-color: #047857;
+            color: #ffffff;
+            border: 1px solid #065f46;
+            font-weight: 800;
+        }
+        .periode-select-sharp option {
+            background-color: #ffffff;
+            color: #064e3b;
+            font-weight: 700;
+        }
+        .dark .periode-select-sharp {
+            background-color: #059669;
+            color: #ffffff;
+            border-color: #34d399;
+        }
+        .dark .periode-select-sharp option {
+            background-color: #0f172a;
+            color: #ecfdf5;
+            font-weight: 700;
+        }
         @media print {
             .no-print { display: none !important; }
             body { background: white !important; color: #0f172a !important; }
@@ -153,12 +174,12 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
     <!-- LAYAR LOGIN LUAR (MUNCUL PERTAMA KALI SAAT APLIKASI DIBUKA) -->
-    <section id="outer-login-screen" class="relative min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-emerald-100 via-[#f8f6e8] to-teal-100 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950 px-3.5 py-6 sm:px-6 sm:py-8 overflow-hidden no-print">
-        <div class="pointer-events-none absolute -top-24 -left-24 w-64 h-64 rounded-full bg-emerald-300/35 dark:bg-emerald-400/15 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-amber-200/45 dark:bg-teal-300/15 blur-3xl"></div>
+    <section id="outer-login-screen" class="relative min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-200/85 via-emerald-100/55 to-stone-200/80 dark:from-slate-950 dark:via-emerald-950/75 dark:to-teal-950/70 px-3.5 py-6 sm:px-6 sm:py-8 overflow-hidden no-print">
+        <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-emerald-300/20 dark:bg-emerald-600/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-stone-300/35 dark:bg-teal-700/20 blur-3xl"></div>
 
-        <div class="relative z-10 w-full max-w-[340px] sm:max-w-[380px] bg-gradient-to-br from-emerald-50 via-[#fbf9ee] to-amber-50/95 dark:from-slate-900 dark:via-emerald-950/95 dark:to-slate-900 backdrop-blur-md rounded-2xl sm:rounded-3xl shadow-2xl border border-emerald-200/70 dark:border-slate-700/80 p-4 sm:p-6 space-y-4 overflow-hidden fade-in">
-            <div class="relative z-10 flex flex-col items-center justify-center text-center border-b border-emerald-200/70 dark:border-slate-800 pb-4">
+        <div class="relative z-10 w-full max-w-[340px] sm:max-w-[380px] bg-gradient-to-br from-stone-100/95 via-emerald-50/75 to-slate-200/85 dark:from-slate-900/95 dark:via-emerald-950/65 dark:to-slate-900/95 backdrop-blur-md rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-900/10 dark:shadow-black/50 border border-slate-300/75 dark:border-emerald-800/60 p-4 sm:p-6 space-y-4 overflow-hidden fade-in">
+            <div class="relative z-10 flex flex-col items-center justify-center text-center border-b border-slate-200/80 dark:border-slate-800 pb-4">
                 <button type="button" id="btn-login-theme-toggle" onclick="toggleThemeMode()" title="Ganti Mode Siang / Malam" aria-label="Ganti mode siang atau malam" class="absolute top-0 right-0 p-2 text-slate-600 dark:text-slate-300 hover:bg-emerald-100/70 dark:hover:bg-slate-800 border border-emerald-200/80 dark:border-slate-700 rounded-xl transition-all shadow-2xs shrink-0">
                     <svg class="w-3.5 h-3.5 icon-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
@@ -205,7 +226,7 @@
                         <label for="outer-login-username" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Username Akun</label>
                         <div class="relative">
                             <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
-                            <input type="text" id="outer-login-username" required placeholder="Simbah / Petugas / Warga" class="w-full rounded-xl border border-emerald-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/90 pl-9 pr-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none transition-all">
+                            <input type="text" id="outer-login-username" required placeholder="Simbah / Petugas / Warga" class="w-full rounded-xl border border-slate-300/80 dark:border-slate-700 bg-slate-50/85 dark:bg-slate-800/90 pl-9 pr-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none transition-all">
                         </div>
                     </div>
                     <div>
@@ -215,7 +236,7 @@
                         </div>
                         <div class="relative">
                             <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
-                            <input type="password" id="outer-login-pin" required placeholder="Masukkan password atau PIN" class="w-full rounded-xl border border-emerald-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/90 pl-9 pr-9 py-2 text-xs text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none transition-all">
+                            <input type="password" id="outer-login-pin" required placeholder="Masukkan password atau PIN" class="w-full rounded-xl border border-slate-300/80 dark:border-slate-700 bg-slate-50/85 dark:bg-slate-800/90 pl-9 pr-9 py-2 text-xs text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none transition-all">
                             <button type="button" onclick="togglePasswordVisibility('outer-login-pin', this)" title="Tampilkan / Sembunyikan Password" aria-label="Tampilkan atau sembunyikan password" class="absolute right-2.5 top-2 p-0.5 text-slate-500 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-300 transition-colors">
                                 <svg class="w-3.5 h-3.5 icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
@@ -225,10 +246,9 @@
                                     <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path>
                                     <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path>
                                     <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path>
-                    <button type="button" onclick="openModal('modal-reset')" title="Kosongkan cache data lokal untuk mulai dari awal" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 rounded-xl transition-colors">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        <span class="hidden sm:inline">Kosongkan</span>
-                    </button>
+                                    <path d="m2 2 20 20"></path>
+                                </svg>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -302,10 +322,10 @@
 
                 <!-- Kontrol Periode Bulan, Mode Malam/Terang & Logout -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3 py-1.5 gap-1.5 shadow-2xs">
-                        <i data-lucide="calendar" class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0"></i>
-                        <label for="periode-bulan" class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 hidden md:inline">Periode:</label>
-                        <select id="periode-bulan" onchange="gantiPeriodeBulan()" class="bg-transparent text-xs sm:text-sm font-extrabold text-emerald-900 dark:text-emerald-200 focus:outline-none cursor-pointer pr-1"></select>
+                    <div class="flex items-center bg-emerald-700 dark:bg-emerald-800 border border-emerald-900 dark:border-emerald-400 rounded-xl px-2.5 py-1 gap-1.5 shadow-sm">
+                        <i data-lucide="calendar" class="w-4 h-4 text-emerald-100 shrink-0"></i>
+                        <label for="periode-bulan" class="text-xs font-extrabold text-white hidden md:inline">Periode:</label>
+                        <select id="periode-bulan" onchange="gantiPeriodeBulan()" class="periode-select-sharp rounded-lg text-xs sm:text-sm font-extrabold px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"></select>
                     </div>
 
                     <div class="flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 gap-1.5 shadow-2xs">
@@ -313,15 +333,16 @@
                         <span id="badge-role-aktif" class="text-xs font-extrabold text-slate-800 dark:text-slate-100">Simbah (Admin Utama)</span>
                     </div>
 
-                    <button type="button" onclick="muatDataContohLokal()" title="Isi data contoh nasabah & penimbangan agar tampilan langsung terisi" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 rounded-xl transition-colors">
-                        <i data-lucide="database" class="w-3.5 h-3.5"></i>
-                        <span class="hidden sm:inline">Data Contoh</span>
-                    </button>
-
                     <button type="button" onclick="tarikDataDariSpreadsheet(true)" title="Muat ulang data terbaru dari Google Spreadsheet" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800 rounded-xl transition-colors">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                         <span class="hidden sm:inline">Muat Ulang</span>
                     </button>
+
+                    <button type="button" onclick="openModal('modal-reset')" title="Kosongkan cache data lokal untuk mulai dari awal" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 rounded-xl transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Kosongkan</span>
+                    </button>
+
                     <span id="badge-last-sync-header" title="Waktu sinkronisasi terakhir dengan Google Spreadsheet" class="hidden xl:inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
                         Sync: -
                     </span>
@@ -642,38 +663,38 @@
 
                             <div>
                                 <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Nominal Penarikan (Rp)</label>
-                        <button type="button" onclick="tarikSemuaSaldo()" class="text-[11px] font-bold text-amber-600 hover:text-amber-700 underline">Tarik Semua Saldo</button>
+                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Nominal Penarikan (Rp)</label>
+                                    <button type="button" onclick="tarikSemuaSaldo()" class="text-[11px] font-bold text-amber-600 hover:text-amber-700 underline">Tarik Semua Saldo</button>
+                                </div>
+                                <input type="number" id="tarik-nominal" required min="1000" step="500" placeholder="Contoh: 50000" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Pencairan</label>
+                                <input type="date" id="tarik-tanggal" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Keterangan (Opsional)</label>
+                                <input type="text" id="tarik-keterangan" placeholder="Contoh: Pencairan tunai bulanan" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full mt-4 bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="banknote" class="w-4 h-4"></i>
+                            Proses Pencairan Saldo
+                        </button>
+                    </form>
+                </div>
+
+                <div class="surface-card lg:col-span-5 rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <h3 class="text-base font-extrabold text-slate-800 dark:text-white">Daftar Nasabah Terdaftar</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ringkasan saldo aktif dan status kehadiran periode <strong class="label-periode-dinamis text-emerald-700 dark:text-emerald-400">Desember 2026</strong></p>
                     </div>
-                    <input type="number" id="tarik-nominal" required min="1000" step="500" placeholder="Contoh: 50000" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Pencairan</label>
-                    <input type="date" id="tarik-tanggal" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Keterangan (Opsional)</label>
-                    <input type="text" id="tarik-keterangan" placeholder="Contoh: Pencairan tunai bulanan" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
+                    <div id="ringkasan-nasabah-input" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
                 </div>
             </div>
-
-            <button type="submit" class="w-full mt-4 bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
-                <i data-lucide="banknote" class="w-4 h-4"></i>
-                Proses Pencairan Saldo
-            </button>
-        </form>
-    </div>
-
-    <div class="surface-card lg:col-span-5 rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
-            <h3 class="text-base font-extrabold text-slate-800 dark:text-white">Daftar Nasabah Terdaftar</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ringkasan saldo aktif dan status kehadiran periode <strong class="label-periode-dinamis text-emerald-700 dark:text-emerald-400">Desember 2026</strong></p>
-        </div>
-        <div id="ringkasan-nasabah-input" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
-    </div>
-</div>
         </div>
 
         <!-- ===================================================================== -->
@@ -694,10 +715,10 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3 py-1.5 gap-1.5 shadow-2xs">
-                        <i data-lucide="calendar-range" class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0"></i>
-                        <label for="filter-bulan-semua-rekapan" class="text-xs font-bold text-emerald-800 dark:text-emerald-300 whitespace-nowrap">Filter Hasil Rekapan:</label>
-                        <select id="filter-bulan-semua-rekapan" onchange="gantiFilterBulanSemuaRekapan()" class="bg-transparent text-xs sm:text-sm font-extrabold text-emerald-900 dark:text-emerald-200 focus:outline-none cursor-pointer pr-1"></select>
+                    <div class="flex items-center bg-emerald-700 dark:bg-emerald-800 border border-emerald-900 dark:border-emerald-400 rounded-xl px-2.5 py-1 gap-1.5 shadow-sm">
+                        <i data-lucide="calendar-range" class="w-4 h-4 text-emerald-100 shrink-0"></i>
+                        <label for="filter-bulan-semua-rekapan" class="text-xs font-extrabold text-white whitespace-nowrap">Filter Hasil Rekapan:</label>
+                        <select id="filter-bulan-semua-rekapan" onchange="gantiFilterBulanSemuaRekapan()" class="periode-select-sharp rounded-lg text-xs sm:text-sm font-extrabold px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"></select>
                     </div>
                     <button type="button" onclick="downloadRekapanPDF()" id="btn-unduh-pdf-rekapan" title="Khusus Admin Simbah: Unduh rekapan aktif ke format PDF" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-sm shadow-emerald-600/20 transition-all">
                         <i data-lucide="file-down" class="w-4 h-4"></i>
@@ -981,52 +1002,6 @@
         </div>
     </div>
 
-    <!-- MODAL 1B: Detail Identitas Nasabah -->
-    <div id="modal-detail-nasabah" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in border border-slate-200 dark:border-slate-800">
-            <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
-                <div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-950/60 px-2 py-0.5 rounded-md">Profil Nasabah</span>
-                    <h3 id="modal-detail-nama" class="text-lg font-extrabold text-slate-800 dark:text-white mt-1">Nama Nasabah</h3>
-                </div>
-                <button type="button" onclick="closeModal('modal-detail-nasabah')" class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200/80 dark:border-slate-700 space-y-2.5 text-xs sm:text-sm">
-                <div class="flex items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
-                    <span class="text-slate-500 dark:text-slate-400">No. ID</span>
-                    <span id="modal-detail-id" class="font-mono font-bold text-slate-800 dark:text-slate-100">-</span>
-                </div>
-                <div class="flex items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
-                    <span class="text-slate-500 dark:text-slate-400">Jenis Kelamin</span>
-                    <span id="modal-detail-jk" class="font-semibold text-slate-800 dark:text-slate-100">-</span>
-                </div>
-                <div class="flex items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
-                    <span class="text-slate-500 dark:text-slate-400">NIK</span>
-                    <span id="modal-detail-nik" class="font-mono font-semibold text-slate-800 dark:text-slate-100">-</span>
-                </div>
-                <div class="flex items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
-                    <span class="text-slate-500 dark:text-slate-400">RT / RW</span>
-                    <span id="modal-detail-rtrw" class="font-semibold text-slate-800 dark:text-slate-100">-</span>
-                </div>
-                <div class="flex items-start justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
-                    <span class="text-slate-500 dark:text-slate-400 shrink-0">Alamat</span>
-                    <span id="modal-detail-alamat" class="font-semibold text-slate-800 dark:text-slate-100 text-right">-</span>
-                </div>
-                <div class="flex items-center justify-between gap-3">
-                    <span class="text-slate-500 dark:text-slate-400">No. HP</span>
-                    <span id="modal-detail-hp" class="font-semibold text-slate-800 dark:text-slate-100">-</span>
-                </div>
-            </div>
-
-            <div class="flex justify-end">
-                <button type="button" onclick="closeModal('modal-detail-nasabah')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-bold text-white transition-colors">Tutup</button>
-            </div>
-        </div>
-    </div>
-
     <!-- MODAL 2: Tambah Nasabah Baru -->
     <div id="modal-nasabah-baru" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in border border-slate-200 dark:border-slate-800">
@@ -1089,155 +1064,6 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-nasabah-baru')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50">Batal</button>
                     <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white">Simpan Nasabah</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL 2B: Edit Data Nasabah (Khusus Admin Simbah & Petugas) -->
-    <div id="modal-edit-nasabah" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in border border-slate-200 dark:border-slate-800">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                <h3 class="text-base font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
-                    <i data-lucide="user-cog" class="w-4 h-4 text-amber-600"></i>
-                    Edit Data Nasabah
-                </h3>
-                <button type="button" onclick="closeModal('modal-edit-nasabah')" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <form onsubmit="handleEditNasabahSubmit(event)" class="space-y-3.5">
-                <input type="hidden" id="edit-nasabah-id">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ID Nasabah</label>
-                    <input type="text" id="edit-nasabah-id-display" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-mono font-bold text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap Nasabah</label>
-                    <input type="text" id="edit-nasabah-nama" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Kelamin</label>
-                        <select id="edit-nasabah-jk" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                            <option value="Perempuan">Perempuan</option>
-                            <option value="Laki-laki">Laki-laki</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">NIK</label>
-                        <input type="text" id="edit-nasabah-nik" maxlength="16" placeholder="16 digit NIK" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-mono text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                    </div>
-                </div>
-                <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Wilayah RT</label>
-                        <input type="text" id="edit-nasabah-rt" list="daftar-rt-nasabah" placeholder="RT 12" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">RW</label>
-                        <input type="text" id="edit-nasabah-rw" list="daftar-rw-nasabah" placeholder="RW 02" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. HP / WA</label>
-                        <input type="text" id="edit-nasabah-hp" placeholder="0812-xxxx-xxxx" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Alamat Rumah</label>
-                    <input type="text" id="edit-nasabah-alamat" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('modal-edit-nasabah')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white">Simpan Perubahan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL 2C: Konfirmasi Hapus Nasabah (Khusus Admin Simbah & Petugas) -->
-    <div id="modal-hapus-nasabah" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 fade-in text-center border border-slate-200 dark:border-slate-800">
-            <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
-                <i data-lucide="user-x" class="w-6 h-6"></i>
-            </div>
-            <div>
-                <h3 class="text-base font-bold text-slate-800 dark:text-white">Hapus Data Nasabah?</h3>
-                <p id="hapus-nasabah-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Nasabah yang dihapus akan hilang dari daftar dan sinkron ke Spreadsheet.</p>
-                <input type="hidden" id="hapus-nasabah-id">
-            </div>
-            <div class="flex items-center gap-2 pt-2">
-                <button type="button" onclick="closeModal('modal-hapus-nasabah')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50">Batal</button>
-                <button type="button" onclick="confirmHapusNasabah()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">Ya, Hapus</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL 2D: Edit Hasil Penimbangan (Khusus Admin Simbah & Petugas) -->
-    <div id="modal-edit-penimbangan" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4 fade-in max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-800">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                <div>
-                    <span id="edit-timbang-id-badge" class="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-md">TMB-...</span>
-                    <h3 class="text-base font-extrabold text-slate-800 dark:text-white mt-1 flex items-center gap-2">
-                        <i data-lucide="edit-3" class="w-4 h-4 text-amber-600"></i>
-                        Edit Hasil Penimbangan
-                    </h3>
-                </div>
-                <button type="button" onclick="closeModal('modal-edit-penimbangan')" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <form onsubmit="handleEditPenimbanganSubmit(event)" class="space-y-4">
-                <input type="hidden" id="edit-timbang-id">
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                    <div class="sm:col-span-7">
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nasabah Penyetor</label>
-                        <select id="edit-timbang-nasabah" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none"></select>
-                    </div>
-                    <div class="sm:col-span-5">
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Penimbangan</label>
-                        <input type="date" id="edit-timbang-tanggal" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Rincian Item & Berat Timbangan</label>
-                        <button type="button" onclick="tambahBarisEditTimbang()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 flex items-center gap-1">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            Tambah Baris
-                        </button>
-                    </div>
-                    <div id="container-edit-item-timbang" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
-                </div>
-
-                <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2">
-                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Total Bruto (100%)</span>
-                        <span id="edit-estimasi-bruto" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Rp 0</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 text-xs">
-                        <div>
-                            <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase block">Nasabah (70%)</span>
-                            <strong id="edit-simulasi-70" class="text-emerald-700 dark:text-emerald-300">Rp 0</strong>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase block">Pengelola (20%)</span>
-                            <strong id="edit-simulasi-20" class="text-amber-700 dark:text-amber-300">Rp 0</strong>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-bold text-sky-700 dark:text-sky-400 uppercase block">Kas RT (10%)</span>
-                            <strong id="edit-simulasi-10" class="text-sky-700 dark:text-sky-300">Rp 0</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-1">
-                    <button type="button" onclick="closeModal('modal-edit-penimbangan')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white">Simpan Perubahan Timbangan</button>
                 </div>
             </form>
         </div>
@@ -1325,19 +1151,19 @@
         </div>
     </div>
 
-    <!-- MODAL 4: Konfirmasi Reset Data Contoh -->
+    <!-- MODAL 4: Konfirmasi Kosongkan Cache Lokal -->
     <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 fade-in text-center border border-slate-200 dark:border-slate-800">
             <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
                 <i data-lucide="alert-triangle" class="w-6 h-6"></i>
             </div>
             <div>
-                <h3 class="text-base font-bold text-slate-800 dark:text-white">Reset Data Pembukuan?</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tindakan ini akan mengembalikan cache lokal ke data awal kosong.</p>
+                <h3 class="text-base font-bold text-slate-800 dark:text-white">Kosongkan Cache Lokal?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tindakan ini akan mengosongkan cache lokal di perangkat ini. Data di Google Spreadsheet tetap aman dan bisa ditarik kembali.</p>
             </div>
             <div class="flex items-center gap-2 pt-2">
                 <button type="button" onclick="closeModal('modal-reset')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50">Batal</button>
-                <button type="button" onclick="resetKeDataAwal()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">Ya, Reset</button>
+                <button type="button" onclick="resetKeDataAwal()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">Ya, Kosongkan</button>
             </div>
         </div>
     </div>
@@ -1379,8 +1205,10 @@
                         </button>
                     </div>
                 </div>
+
                 <p id="login-admin-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl px-3 py-2"></p>
-                <div class="flex items-center justify-end gap-2 pt-1">
+
+                <div class="flex justify-end gap-2 pt-1">
                     <button type="button" onclick="closeModal('modal-login-admin')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50">Batal</button>
                     <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white">Masuk Admin</button>
                 </div>
@@ -1388,15 +1216,15 @@
         </div>
     </div>
 
-    </div>
-    <!-- AKHIR WADAH APLIKASI UTAMA -->
+    </div> <!-- end #app-shell -->
 
     <script>
         const MEMORY_STORAGE_FALLBACK = {};
         function safeStorageGet(key) {
             try {
                 if (typeof window !== 'undefined' && window.localStorage) {
-                    return window.localStorage.getItem(key);
+                    const val = window.localStorage.getItem(key);
+                    if (val !== null) return val;
                 }
             } catch (e) {}
             return Object.prototype.hasOwnProperty.call(MEMORY_STORAGE_FALLBACK, key)
@@ -1422,21 +1250,6 @@
         const DEFAULT_LOGO_PRIMARY_URL = 'https://lh3.googleusercontent.com/d/1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI=w400';
         const DEFAULT_LOGO_FALLBACK_URL = 'https://drive.google.com/thumbnail?id=1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI&sz=w400';
 
-        function normalizeLogoUrl(rawUrl) {
-            const url = String(rawUrl || '').trim();
-            if (!url) return DEFAULT_LOGO_PRIMARY_URL;
-            if (url.startsWith('data:image/')) return url;
-            const driveFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-            if (driveFileMatch && driveFileMatch[1]) {
-                return `https://lh3.googleusercontent.com/d/${driveFileMatch[1]}=w400`;
-            }
-            const driveIdParam = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-            if (url.includes('drive.google.com') && driveIdParam && driveIdParam[1]) {
-                return `https://lh3.googleusercontent.com/d/${driveIdParam[1]}=w400`;
-            }
-            return url;
-        }
-
         function setSingleLogoSlot(prefix, srcUrl) {
             const imgEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview' : `${prefix}-logo-img`);
             const fbEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview-fallback' : `${prefix}-logo-fallback`);
@@ -1456,32 +1269,6 @@
             ['login', 'header', 'print', 'preview'].forEach(slot => {
                 setSingleLogoSlot(slot, resolvedUrl);
             });
-        }
-
-        function onLogoLoaded(prefix) {
-            const imgEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview' : `${prefix}-logo-img`);
-            const fbEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview-fallback' : `${prefix}-logo-fallback`);
-            if (imgEl) imgEl.classList.remove('hidden');
-            if (fbEl) {
-                fbEl.classList.add('hidden');
-                fbEl.classList.remove('flex');
-            }
-        }
-
-        function onLogoError(prefix) {
-            const imgEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview' : `${prefix}-logo-img`);
-            const fbEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview-fallback' : `${prefix}-logo-fallback`);
-            if (!imgEl) return;
-            if (imgEl.dataset.fallbackTried !== '1') {
-                imgEl.dataset.fallbackTried = '1';
-                imgEl.src = DEFAULT_LOGO_FALLBACK_URL;
-                return;
-            }
-            imgEl.classList.add('hidden');
-            if (fbEl) {
-                fbEl.classList.remove('hidden');
-                fbEl.classList.add('flex');
-            }
         }
 
         function previewLogoInput() {
@@ -1525,136 +1312,34 @@
             warga: 'View User Warga'
         };
 
-        const DEFAULT_ACCOUNTS_CONFIG = {
-            utama: {
-                username: 'Simbah',
-                aliases: ['simbah', 'admin', 'admin utama', 'simbah (admin utama)', 'rt12'],
-                defaultPin: 'Rahasia29317!'
-            },
-            petugas: {
-                username: 'Petugas',
-                aliases: ['petugas', 'petugas timbang', 'operator', 'timbang'],
-                defaultPin: 'Simbah 1234567'
-            },
-            warga: {
-                username: 'Warga',
-                aliases: ['warga', 'view user warga', 'user warga', 'nasabah'],
-                defaultPin: 'simbah12'
-            }
-        };
+        const namaBulanIndoList = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
 
-        function loadCustomPasswords() {
-            try {
-                const raw = safeStorageGet(CUSTOM_PASSWORDS_KEY);
-                if (!raw) return {};
-                const parsed = JSON.parse(raw);
-                return parsed && typeof parsed === 'object' ? parsed : {};
-            } catch (e) {
-                return {};
-            }
+        function buildNamaBulanMap(centerYear = 2026, extraYears = []) {
+            const yearsSet = new Set([centerYear, centerYear + 1, centerYear + 2, ...extraYears]);
+            const sortedYears = Array.from(yearsSet).filter(y => Number.isFinite(y) && y >= 2026).sort((a, b) => a - b);
+            const map = {};
+            sortedYears.forEach(yr => {
+                namaBulanIndoList.forEach((bln, idx) => {
+                    const mm = String(idx + 1).padStart(2, '0');
+                    map[`${yr}-${mm}`] = `${bln} ${yr}`;
+                });
+            });
+            return map;
         }
 
-        function saveCustomPasswords(mapObj) {
-            safeStorageSet(CUSTOM_PASSWORDS_KEY, JSON.stringify(mapObj || {}));
-        }
+        let namaBulanMap = buildNamaBulanMap(2026);
 
-        function getAccountPin(roleKey) {
-            const customMap = loadCustomPasswords();
-            if (customMap && typeof customMap[roleKey] === 'string' && customMap[roleKey].length > 0) {
-                return customMap[roleKey];
-            }
-            return DEFAULT_ACCOUNTS_CONFIG[roleKey] ? DEFAULT_ACCOUNTS_CONFIG[roleKey].defaultPin : '';
-        }
-
-        function setAccountPin(roleKey, newPin) {
-            if (!DEFAULT_ACCOUNTS_CONFIG[roleKey]) return false;
-            const customMap = loadCustomPasswords();
-            customMap[roleKey] = String(newPin);
-            saveCustomPasswords(customMap);
-            return true;
-        }
-
-        function resolveRoleFromUsername(rawUsername) {
-            const clean = String(rawUsername || '').trim().toLowerCase();
-            if (!clean) return null;
-            for (const roleKey of Object.keys(DEFAULT_ACCOUNTS_CONFIG)) {
-                const cfg = DEFAULT_ACCOUNTS_CONFIG[roleKey];
-                if (cfg.username.toLowerCase() === clean) return roleKey;
-                if (Array.isArray(cfg.aliases) && cfg.aliases.includes(clean)) return roleKey;
-            }
-            return null;
-        }
-
-        function createSampleDataset() {
-            const hargaDes = [
+        function getDefaultHargaTemplate() {
+            return [
                 { id: 'KAT-1', nama: 'Plastik PET / Botol Plastik Bersih', satuan: 'kg', harga: 3500 },
                 { id: 'KAT-2', nama: 'Kardus / Karton Kering', satuan: 'kg', harga: 2000 },
                 { id: 'KAT-3', nama: 'Kertas / Koran / HVS', satuan: 'kg', harga: 1800 },
                 { id: 'KAT-4', nama: 'Besi / Kaleng / Logam', satuan: 'kg', harga: 4500 },
                 { id: 'KAT-5', nama: 'Minyak Jelantah', satuan: 'liter', harga: 5000 }
             ];
-            const nasabah = [
-                { id: 'BS-2026-001', nama: 'Ibu Sri Wahyuni', jenisKelamin: 'Perempuan', nik: '-', rt: 'RT 12', rw: 'RW 02', alamat: 'Jl. Migunani No. 04', hp: '0812-2701-1101' },
-                { id: 'BS-2026-002', nama: 'Bapak Bambang Sutrisno', jenisKelamin: 'Laki-laki', nik: '-', rt: 'RT 12', rw: 'RW 02', alamat: 'Jl. Migunani No. 09', hp: '0813-2802-2202' },
-                { id: 'BS-2026-003', nama: 'Ibu Nurul Hidayah', jenisKelamin: 'Perempuan', nik: '-', rt: 'RT 12', rw: 'RW 02', alamat: 'Jl. Rolas No. 12', hp: '0856-4303-3303' },
-                { id: 'BS-2026-004', nama: 'Bapak Hendra Wijaya', jenisKelamin: 'Laki-laki', nik: '-', rt: 'RT 12', rw: 'RW 02', alamat: 'Jl. Rolas No. 18', hp: '0819-0404-4404' }
-            ];
-
-            function makeTimbang(id, bulan, tanggal, nasabahId, itemDefs) {
-                const items = itemDefs.map(d => {
-                    const subtotal = Math.round(d.berat * d.harga);
-                    return { id: d.id, nama: d.nama, satuan: d.satuan || 'kg', harga: d.harga, berat: d.berat, subtotal };
-                });
-                const totalBerat = items.reduce((a, b) => a + b.berat, 0);
-                const totalBruto = items.reduce((a, b) => a + b.subtotal, 0);
-                const hakNasabah = Math.round(totalBruto * 0.7);
-                const hakPengelola = Math.round(totalBruto * 0.2);
-                const hakKasRT = totalBruto - hakNasabah - hakPengelola;
-                return { id, bulan, tanggal, nasabahId, items, totalBerat, totalBruto, hakNasabah, hakPengelola, hakKasRT };
-            }
-
-            const penimbangan = [
-                makeTimbang('TMB-202610-01', '2026-10', '2026-10-11', 'BS-2026-001', [
-                    { id: 'KAT-1', nama: 'Plastik PET / Botol Plastik Bersih', satuan: 'kg', harga: 3500, berat: 4.5 },
-                    { id: 'KAT-2', nama: 'Kardus / Karton Kering', satuan: 'kg', harga: 2000, berat: 6.0 }
-                ]),
-                makeTimbang('TMB-202611-01', '2026-11', '2026-11-08', 'BS-2026-001', [
-                    { id: 'KAT-1', nama: 'Plastik PET / Botol Plastik Bersih', satuan: 'kg', harga: 3500, berat: 5.0 },
-                    { id: 'KAT-5', nama: 'Minyak Jelantah', satuan: 'liter', harga: 5000, berat: 3.0 }
-                ]),
-                makeTimbang('TMB-202611-02', '2026-11', '2026-11-08', 'BS-2026-002', [
-                    { id: 'KAT-4', nama: 'Besi / Kaleng / Logam', satuan: 'kg', harga: 4500, berat: 5.5 },
-                    { id: 'KAT-3', nama: 'Kertas / Koran / HVS', satuan: 'kg', harga: 1800, berat: 4.0 }
-                ]),
-                makeTimbang('TMB-202612-01', '2026-12', '2026-12-06', 'BS-2026-001', [
-                    { id: 'KAT-1', nama: 'Plastik PET / Botol Plastik Bersih', satuan: 'kg', harga: 3500, berat: 6.5 },
-                    { id: 'KAT-2', nama: 'Kardus / Karton Kering', satuan: 'kg', harga: 2000, berat: 8.0 }
-                ]),
-                makeTimbang('TMB-202612-02', '2026-12', '2026-12-06', 'BS-2026-002', [
-                    { id: 'KAT-4', nama: 'Besi / Kaleng / Logam', satuan: 'kg', harga: 4500, berat: 7.0 },
-                    { id: 'KAT-5', nama: 'Minyak Jelantah', satuan: 'liter', harga: 5000, berat: 4.0 }
-                ]),
-                makeTimbang('TMB-202612-03', '2026-12', '2026-12-11', 'BS-2026-003', [
-                    { id: 'KAT-2', nama: 'Kardus / Karton Kering', satuan: 'kg', harga: 2000, berat: 5.5 },
-                    { id: 'KAT-3', nama: 'Kertas / Koran / HVS', satuan: 'kg', harga: 1800, berat: 6.0 }
-                ])
-            ];
-
-            const penarikan = [
-                { id: 'TRK-202611-01', nasabahId: 'BS-2026-001', tanggal: '2026-11-15', nominal: 20000, keterangan: 'Pencairan tunai kebutuhan bulanan' }
-            ];
-
-            return {
-                nasabah,
-                hargaPerBulan: {
-                    '2026-10': hargaDes,
-                    '2026-11': hargaDes,
-                    '2026-12': hargaDes
-                },
-                penimbangan,
-                penarikan,
-                customHargaFlags: { '2026-12': true }
-            };
         }
 
         function createEmptyAppState() {
@@ -1717,349 +1402,18 @@
         }
 
         let appState = loadInitialState();
-
-        function saveState(nextState, triggerAutoSync = false) {
-            if (nextState && typeof nextState === 'object') {
-                appState = nextState;
-            }
-            safeStorageSet(STORAGE_KEY, JSON.stringify(appState));
-            if (triggerAutoSync && typeof sinkronkanKeSpreadsheet === 'function' && appState.sheetConfig && appState.sheetConfig.autoSync) {
-                try {
-                    sinkronkanKeSpreadsheet(false);
-                } catch (e) {}
-            }
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            const isErr = type === 'error';
-            const isInfo = type === 'info';
-            const bgClass = isErr
-                ? 'bg-rose-600 text-white border-rose-700'
-                : isInfo
-                    ? 'bg-sky-700 text-white border-sky-800'
-                    : 'bg-slate-900 dark:bg-emerald-700 text-white border-slate-800 dark:border-emerald-600';
-            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs font-bold flex items-center gap-2 fade-in ${bgClass}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(6px)';
-                toast.style.transition = 'all 0.2s ease';
-                setTimeout(() => {
-                    if (toast.parentNode) toast.parentNode.removeChild(toast);
-                }, 220);
-            }, 2800);
-        }
-
-        function syncThemeIconUI(isDark) {
-            const iconEl = document.getElementById('icon-theme-mode');
-            if (iconEl) {
-                iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-            }
-            const loginBtn = document.querySelector('#outer-login-screen button[onclick="toggleThemeMode()"]');
-            if (loginBtn) {
-                const loginIcon = loginBtn.querySelector('i[data-lucide]');
-                if (loginIcon) {
-                    loginIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-                }
-            }
-            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
-                try {
-                    lucide.createIcons();
-                } catch (e) {}
-            }
-        }
-
-        function applyThemeMode(mode) {
-            const saved = mode || safeStorageGet(THEME_KEY) || 'light';
-            const isDark = saved === 'dark';
-            const root = document.documentElement;
-            if (isDark) {
-                root.classList.add('dark');
-            } else {
-                root.classList.remove('dark');
-            }
-            safeStorageSet(THEME_KEY, isDark ? 'dark' : 'light');
-            syncThemeIconUI(isDark);
-        }
-
-        function toggleThemeMode() {
-            const isCurrentlyDark = document.documentElement.classList.contains('dark');
-            applyThemeMode(isCurrentlyDark ? 'light' : 'dark');
-        }
-
-        function syncRoleBadgeUI() {
-            const roleKey = roleLabelsMap[appState.activeRole] ? appState.activeRole : 'utama';
-            appState.activeRole = roleKey;
-            const roleLabel = roleLabelsMap[roleKey];
-            const badgeEl = document.getElementById('badge-role-aktif');
-            const labelEl = document.getElementById('label-role-aktif');
-            if (badgeEl) badgeEl.textContent = roleLabel;
-            if (labelEl) labelEl.textContent = `(Mode: ${roleLabel})`;
-        }
-
-        function unlockAppShell(roleKey, displayUsername) {
-            appState.activeRole = roleLabelsMap[roleKey] ? roleKey : 'utama';
-            appState.isLoggedIn = true;
-            appState.loggedInUser = displayUsername || (DEFAULT_ACCOUNTS_CONFIG[appState.activeRole] && DEFAULT_ACCOUNTS_CONFIG[appState.activeRole].username) || 'Simbah';
-            saveState(appState, false);
-
-            const loginScreen = document.getElementById('outer-login-screen');
-            const appShell = document.getElementById('app-shell');
-            if (loginScreen) loginScreen.classList.add('hidden');
-            if (appShell) appShell.classList.remove('hidden');
-
-            syncRoleBadgeUI();
-            applyLogoToUI();
-
-            if (typeof refreshAllUI === 'function') {
-                refreshAllUI();
-            } else if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
-                try {
-                    lucide.createIcons();
-                } catch (e) {}
-            }
-
-            if (typeof tarikDataDariSpreadsheet === 'function') {
-                try {
-                    tarikDataDariSpreadsheet(false);
-                } catch (e) {}
-            }
-
-            showToast(`Selamat datang, ${appState.loggedInUser} (${roleLabelsMap[appState.activeRole]})`);
-        }
-
-        function handleOuterLoginSubmit(event) {
-            if (event && typeof event.preventDefault === 'function') {
-                event.preventDefault();
-            }
-            const userInput = document.getElementById('outer-login-username');
-            const pinInput = document.getElementById('outer-login-pin');
-            const errEl = document.getElementById('outer-login-error');
-
-            const rawUsername = userInput ? userInput.value.trim() : '';
-            const rawPin = pinInput ? pinInput.value : '';
-
-            const matchedRole = resolveRoleFromUsername(rawUsername);
-            const expectedPin = matchedRole ? getAccountPin(matchedRole) : '';
-
-            if (!matchedRole || rawPin !== expectedPin) {
-                if (errEl) {
-                    errEl.textContent = 'Username atau Password / PIN tidak sesuai. Periksa kembali kredensial akun Anda.';
-                    errEl.classList.remove('hidden');
-                }
-                return;
-            }
-
-            if (errEl) {
-                errEl.classList.add('hidden');
-                errEl.textContent = '';
-            }
-            if (pinInput) pinInput.value = '';
-            toggleOuterForgotPassword(false);
-            unlockAppShell(matchedRole, DEFAULT_ACCOUNTS_CONFIG[matchedRole].username);
-        }
-
-        function handleLoginAdminSubmit(event) {
-            if (event && typeof event.preventDefault === 'function') {
-                event.preventDefault();
-            }
-            const userInput = document.getElementById('login-admin-username');
-            const pinInput = document.getElementById('login-admin-pin');
-            const errEl = document.getElementById('login-admin-error');
-
-            const rawUsername = userInput ? userInput.value.trim() : '';
-            const rawPin = pinInput ? pinInput.value : '';
-            const matchedRole = resolveRoleFromUsername(rawUsername);
-            const expectedPin = matchedRole ? getAccountPin(matchedRole) : '';
-
-            if (!matchedRole || rawPin !== expectedPin) {
-                if (errEl) {
-                    errEl.textContent = 'Username atau PIN / sandi admin tidak valid.';
-                    errEl.classList.remove('hidden');
-                }
-                return;
-            }
-
-            if (errEl) {
-                errEl.classList.add('hidden');
-                errEl.textContent = '';
-            }
-            if (pinInput) pinInput.value = '';
-            if (typeof closeModal === 'function') {
-                closeModal('modal-login-admin');
-            }
-            unlockAppShell(matchedRole, DEFAULT_ACCOUNTS_CONFIG[matchedRole].username);
-        }
-
-        function toggleOuterForgotPassword(forceState) {
-            const panel = document.getElementById('outer-forgot-panel');
-            if (!panel) return;
-            const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
-            panel.classList.toggle('hidden', !shouldShow);
-            if (shouldShow) {
-                const loginUser = document.getElementById('outer-login-username');
-                const resetUser = document.getElementById('outer-reset-username');
-                if (loginUser && resetUser && loginUser.value.trim() && !resetUser.value.trim()) {
-                    resetUser.value = loginUser.value.trim();
-                }
-            }
-        }
-
-        function handleOuterResetPassword() {
-            const userEl = document.getElementById('outer-reset-username');
-            const codeEl = document.getElementById('outer-reset-kode');
-            const newPinEl = document.getElementById('outer-reset-pin-baru');
-            const errEl = document.getElementById('outer-login-error');
-
-            const username = userEl ? userEl.value.trim() : '';
-            const code = codeEl ? codeEl.value.trim() : '';
-            const newPin = newPinEl ? newPinEl.value : '';
-
-            const roleKey = resolveRoleFromUsername(username);
-            if (!roleKey) {
-                showToast('Username akun tidak ditemukan.', 'error');
-                return;
-            }
-            if (code !== RECOVERY_CODE) {
-                showToast(`Kode pemulihan salah. Gunakan ${RECOVERY_CODE}.`, 'error');
-                return;
-            }
-            if (!newPin || newPin.length < 4) {
-                showToast('Password / PIN baru minimal 4 karakter.', 'error');
-                return;
-            }
-
-            setAccountPin(roleKey, newPin);
-            if (errEl) errEl.classList.add('hidden');
-            if (codeEl) codeEl.value = '';
-            if (newPinEl) newPinEl.value = '';
-            toggleOuterForgotPassword(false);
-
-            const loginUserInput = document.getElementById('outer-login-username');
-            if (loginUserInput) loginUserInput.value = DEFAULT_ACCOUNTS_CONFIG[roleKey].username;
-            showToast(`Password untuk akun ${DEFAULT_ACCOUNTS_CONFIG[roleKey].username} berhasil diperbarui!`);
-        }
-
-        function logoutAdminSession() {
-            appState.isLoggedIn = false;
-            saveState(appState, false);
-
-            const appShell = document.getElementById('app-shell');
-            const loginScreen = document.getElementById('outer-login-screen');
-            const pinInput = document.getElementById('outer-login-pin');
-            const errEl = document.getElementById('outer-login-error');
-
-            if (appShell) appShell.classList.add('hidden');
-            if (loginScreen) loginScreen.classList.remove('hidden');
-            if (pinInput) pinInput.value = '';
-            if (errEl) {
-                errEl.classList.add('hidden');
-                errEl.textContent = '';
-            }
-            showToast('Anda telah keluar dari sesi aplikasi.');
-        }
-
-        function initAuthAndThemeOnLoad() {
-            applyThemeMode();
-            applyLogoToUI();
-            syncRoleBadgeUI();
-
-            const loginScreen = document.getElementById('outer-login-screen');
-            const appShell = document.getElementById('app-shell');
-            if (appState && appState.isLoggedIn) {
-                if (loginScreen) loginScreen.classList.add('hidden');
-                if (appShell) appShell.classList.remove('hidden');
-                if (typeof refreshAllUI === 'function') {
-                    try {
-                        refreshAllUI();
-                    } catch (e) {}
-                }
-            } else {
-                if (appShell) appShell.classList.add('hidden');
-                if (loginScreen) loginScreen.classList.remove('hidden');
-            }
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initAuthAndThemeOnLoad);
-        } else {
-            initAuthAndThemeOnLoad();
-        }
-
-        function togglePasswordVisibility(inputId, btnEl) {
-            const inputEl = document.getElementById(inputId);
-            if (!inputEl) return;
-            const isHidden = inputEl.type === 'password';
-            inputEl.type = isHidden ? 'text' : 'password';
-
-            if (btnEl) {
-                const eyeSvg = btnEl.querySelector('.icon-eye');
-                const eyeOffSvg = btnEl.querySelector('.icon-eye-off');
-                if (eyeSvg && eyeOffSvg) {
-                    eyeSvg.classList.toggle('hidden', isHidden);
-                    eyeOffSvg.classList.toggle('hidden', !isHidden);
-                } else {
-                    const iconEl = btnEl.querySelector('i[data-lucide], svg');
-                    if (iconEl) {
-                        iconEl.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
-                        if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
-                            lucide.createIcons();
-                        }
-                    }
-                }
-            }
-        }
-
-        const namaBulanIndoList = [
-            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-        ];
-
-        function buildNamaBulanMap(centerYear = 2026, extraYears = []) {
-            const yearsSet = new Set([centerYear, centerYear + 1, centerYear + 2, ...extraYears]);
-            const sortedYears = Array.from(yearsSet).filter(y => Number.isFinite(y) && y >= 2026).sort((a, b) => a - b);
-            const map = {};
-            sortedYears.forEach(yr => {
-                namaBulanIndoList.forEach((bln, idx) => {
-                    const mm = String(idx + 1).padStart(2, '0');
-                    map[`${yr}-${mm}`] = `${bln} ${yr}`;
-                });
-            });
-            return map;
-        }
-
-        let namaBulanMap = buildNamaBulanMap(2026);
-
-        function getDefaultHargaTemplate() {
-            return [
-                { id: 'KAT-1', nama: 'Plastik PET / Botol Plastik Bersih', satuan: 'kg', harga: 3500 },
-                { id: 'KAT-2', nama: 'Kardus / Karton Kering', satuan: 'kg', harga: 2000 },
-                { id: 'KAT-3', nama: 'Kertas / Koran / HVS', satuan: 'kg', harga: 1800 },
-                { id: 'KAT-4', nama: 'Besi / Kaleng / Logam', satuan: 'kg', harga: 4500 },
-                { id: 'KAT-5', nama: 'Minyak Jelantah', satuan: 'liter', harga: 5000 }
-            ];
-        }
-
-        function createInitialState() {
-            return createEmptyAppState();
-        }
-
-        function loadState() {
-            return loadInitialState();
-        }
-
         let chartKomposisiInstance = null;
         let chartTrenInstance = null;
 
-        function saveState(stateObj, triggerSync = true) {
-            appState = stateObj;
+        function saveState(stateObj, triggerSync = false) {
+            if (stateObj && typeof stateObj === 'object') {
+                appState = stateObj;
+            }
             safeStorageSet(STORAGE_KEY, JSON.stringify(appState));
-            if (triggerSync && appState.sheetConfig && appState.sheetConfig.autoSync) {
-                sinkronkanKeSpreadsheet(false);
+            if (triggerSync && appState.sheetConfig && appState.sheetConfig.autoSync && typeof sinkronkanKeSpreadsheet === 'function') {
+                try {
+                    sinkronkanKeSpreadsheet(false);
+                } catch (e) {}
             }
         }
 
@@ -2079,7 +1433,9 @@
             container.appendChild(toast);
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
-                setTimeout(() => toast.remove(), 300);
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 300);
             }, 2800);
         }
 
@@ -2155,6 +1511,7 @@
 
         function unlockAppShell() {
             appState.isAuthenticated = true;
+            appState.isLoggedIn = true;
             saveState(appState, false);
             const loginScreen = document.getElementById('outer-login-screen');
             const appShell = document.getElementById('app-shell');
@@ -2170,6 +1527,7 @@
 
         function logoutAdminSession() {
             appState.isAuthenticated = false;
+            appState.isLoggedIn = false;
             saveState(appState, false);
             const loginScreen = document.getElementById('outer-login-screen');
             const appShell = document.getElementById('app-shell');
@@ -2202,6 +1560,8 @@
 
             if (errEl) errEl.classList.add('hidden');
             appState.role = creds[matchedKey].role;
+            appState.activeRole = creds[matchedKey].role;
+            appState.loggedInUser = creds[matchedKey].username;
             showToast(`Selamat datang, ${creds[matchedKey].label}!`);
             unlockAppShell();
         }
@@ -2229,6 +1589,8 @@
 
             if (errEl) errEl.classList.add('hidden');
             appState.role = creds[matchedKey].role;
+            appState.activeRole = creds[matchedKey].role;
+            appState.loggedInUser = creds[matchedKey].username;
             closeModal('modal-login-admin');
             applyRolePermissionsUI();
             renderAll();
@@ -2279,17 +1641,25 @@
             if (pinBaruEl) pinBaruEl.value = '';
         }
 
-        function applyThemeMode() {
-            const savedTheme = safeStorageGet(THEME_KEY) || 'light';
-            const isDark = savedTheme === 'dark';
-            document.documentElement.classList.toggle('dark', isDark);
+        function syncThemeIconUI(isDark) {
             const iconEl = document.getElementById('icon-theme-mode');
             if (iconEl) {
                 iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
             }
+            document.querySelectorAll('.icon-theme-moon').forEach(el => el.classList.toggle('hidden', isDark));
+            document.querySelectorAll('.icon-theme-sun').forEach(el => el.classList.toggle('hidden', !isDark));
             if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
-                lucide.createIcons();
+                try {
+                    lucide.createIcons();
+                } catch (e) {}
             }
+        }
+
+        function applyThemeMode() {
+            const savedTheme = safeStorageGet(THEME_KEY) || 'light';
+            const isDark = savedTheme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            syncThemeIconUI(isDark);
         }
 
         function toggleThemeMode() {
@@ -2297,6 +1667,30 @@
             safeStorageSet(THEME_KEY, isCurrentlyDark ? 'light' : 'dark');
             applyThemeMode();
             renderCharts();
+        }
+
+        function togglePasswordVisibility(inputId, btnEl) {
+            const inputEl = document.getElementById(inputId);
+            if (!inputEl) return;
+            const isHidden = inputEl.type === 'password';
+            inputEl.type = isHidden ? 'text' : 'password';
+
+            if (btnEl) {
+                const eyeSvg = btnEl.querySelector('.icon-eye');
+                const eyeOffSvg = btnEl.querySelector('.icon-eye-off');
+                if (eyeSvg && eyeOffSvg) {
+                    eyeSvg.classList.toggle('hidden', isHidden);
+                    eyeOffSvg.classList.toggle('hidden', !isHidden);
+                } else {
+                    const iconEl = btnEl.querySelector('i[data-lucide], svg');
+                    if (iconEl) {
+                        iconEl.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+                        if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                            lucide.createIcons();
+                        }
+                    }
+                }
+            }
         }
 
         function switchMainTab(tabName) {
@@ -2331,7 +1725,8 @@
             } else if (targetTab === 'input') {
                 populateNasabahSelects();
                 renderRingkasanNasabahInput();
-                if (document.getElementById('container-item-timbang').children.length === 0) {
+                const container = document.getElementById('container-item-timbang');
+                if (container && container.children.length === 0) {
                     tambahBarisItemTimbang();
                 }
                 updateEstimasiTimbang();
@@ -3522,13 +2917,13 @@
                         const hasRemoteTarik = Array.isArray(d.penarikan) && d.penarikan.length > 0;
                         const hasRemoteHarga = d.hargaPerBulan && typeof d.hargaPerBulan === 'object' && Object.keys(d.hargaPerBulan).length > 0;
 
-                        if (hasRemoteNasabah) {
+                        if (Array.isArray(d.nasabah)) {
                             appState.nasabah = d.nasabah;
                         }
-                        if (hasRemoteTimbang) {
+                        if (Array.isArray(d.penimbangan)) {
                             appState.penimbangan = d.penimbangan;
                         }
-                        if (hasRemoteTarik) {
+                        if (Array.isArray(d.penarikan)) {
                             appState.penarikan = d.penarikan;
                         }
                         if (hasRemoteHarga) {
@@ -3602,13 +2997,20 @@
         }
 
         function resetKeDataAwal() {
-            const fresh = createInitialState();
+            const fresh = createEmptyAppState();
             fresh.isAuthenticated = true;
+            fresh.isLoggedIn = true;
             fresh.role = appState.role;
+            fresh.activeRole = appState.role;
+            fresh.loggedInUser = appState.loggedInUser;
+            fresh.sheetConfig = {
+                ...fresh.sheetConfig,
+                ...(appState.sheetConfig || {})
+            };
             saveState(fresh, false);
             closeModal('modal-reset');
             renderAll();
-            showToast('Data dikembalikan ke data awal contoh.');
+            showToast('Cache data lokal dikosongkan. Anda bisa tarik ulang dari Spreadsheet kapan saja.');
         }
 
         function renderAll() {
@@ -3630,12 +3032,17 @@
             applyThemeMode();
             applyLogoToUI();
             populatePeriodeDropdown();
-            if (appState.isAuthenticated) {
+            const container = document.getElementById('container-item-timbang');
+            if (container && container.children.length === 0) {
+                tambahBarisItemTimbang();
+            }
+            if (appState.isAuthenticated || appState.isLoggedIn) {
                 const loginScreen = document.getElementById('outer-login-screen');
                 const appShell = document.getElementById('app-shell');
                 if (loginScreen) loginScreen.classList.add('hidden');
                 if (appShell) appShell.classList.remove('hidden');
                 applyRolePermissionsUI();
+                switchMainTab(appState.activeMainTab || 'dashboard');
                 renderAll();
                 tarikDataDariSpreadsheet(false);
             }
