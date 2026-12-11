@@ -343,8 +343,8 @@
                         <span class="hidden sm:inline">Kosongkan</span>
                     </button>
 
-                    <span id="badge-last-sync-header" title="Waktu sinkronisasi terakhir dengan Google Spreadsheet" class="hidden xl:inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
-                        Sync: -
+                    <span id="badge-last-sync-header" title="Sumber & waktu sinkronisasi terakhir" class="hidden xl:inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
+                        Sumber: Lokal
                     </span>
 
                     <button type="button" onclick="toggleThemeMode()" id="btn-theme-toggle" title="Ganti Mode Siang / Malam" aria-label="Ganti mode siang atau malam" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors">
@@ -420,6 +420,7 @@
                             Ringkasan Periode
                         </span>
                         <span id="status-harga-banner" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-100 border border-amber-300/30">Template Harga Default</span>
+                        <span id="badge-sumber-data-banner" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-emerald-100 border border-white/15">Sumber: Lokal</span>
                     </div>
                     <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Periode Penimbangan: <span class="label-periode-dinamis underline decoration-emerald-300/90 decoration-2 underline-offset-4">Desember 2026</span></h2>
                     <p class="text-xs sm:text-sm text-emerald-100/95">Pantau akumulasi berat sampah, distribusi bagi hasil bulanan, serta tren tabungan warga. <span id="label-role-aktif" class="font-bold text-white bg-white/10 px-2 py-0.5 rounded-md">(Mode: Admin Utama)</span></p>
@@ -1084,13 +1085,14 @@
 
             <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 rounded-xl p-3 text-xs space-y-1">
                 <div class="flex items-center justify-between">
-                    <span class="text-slate-500 dark:text-slate-400">Status Koneksi:</span>
-                    <span id="cfg-status-teks" class="font-bold text-emerald-700 dark:text-emerald-400">Siap</span>
+                    <span class="text-slate-500 dark:text-slate-400">Sumber Data Aktif:</span>
+                    <span id="cfg-status-teks" class="font-bold text-emerald-700 dark:text-emerald-400">Lokal</span>
                 </div>
                 <div class="flex items-center justify-between">
                     <span class="text-slate-500 dark:text-slate-400">Sinkronisasi Terakhir:</span>
                     <span id="cfg-last-sync" class="font-mono text-[11px] text-slate-700 dark:text-slate-300">-</span>
                 </div>
+                <p id="cfg-diag-teks" class="text-[10px] text-slate-500 dark:text-slate-400 pt-1 break-words"></p>
             </div>
 
             <form onsubmit="handleSimpanKonfigurasiSheet(event)" class="space-y-3.5">
@@ -1100,7 +1102,7 @@
                 </div>
 
                 <div>
-                    <label for="cfg-tsv-url" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">URL TSV Publik Spreadsheet (Fallback Baca)</label>
+                    <label for="cfg-tsv-url" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">URL TSV / CSV Publik Spreadsheet (Fallback Baca)</label>
                     <input type="url" id="cfg-tsv-url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=tsv" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:border-emerald-500 focus:outline-none">
                 </div>
 
@@ -1249,6 +1251,9 @@
         const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw6PYCuphjzJ233RpcsULAV6KVVR4mpjRDTBcX63AT7IOTEnsH7jy2VviJ457gmSI1I/exec';
         const DEFAULT_LOGO_PRIMARY_URL = 'https://lh3.googleusercontent.com/d/1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI=w400';
         const DEFAULT_LOGO_FALLBACK_URL = 'https://drive.google.com/thumbnail?id=1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI&sz=w400';
+
+        let lastDataSourceLabel = 'Lokal';
+        let lastSyncDiagNote = 'Menunggu sinkronisasi ke Google Spreadsheet.';
 
         function setSingleLogoSlot(prefix, srcUrl) {
             const imgEl = document.getElementById(prefix === 'preview' ? 'cfg-logo-preview' : `${prefix}-logo-img`);
@@ -2646,12 +2651,10 @@
                 const tsvInp = document.getElementById('cfg-tsv-url');
                 const logoInp = document.getElementById('cfg-logo-url');
                 const autoChk = document.getElementById('cfg-auto-sync');
-                const statusTeks = document.getElementById('cfg-status-teks');
                 if (appInp) appInp.value = cfg.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
                 if (tsvInp) tsvInp.value = cfg.tsvUrl || DEFAULT_TSV_URL;
                 if (logoInp) logoInp.value = cfg.logoUrl || DEFAULT_LOGO_PRIMARY_URL;
                 if (autoChk) autoChk.checked = cfg.autoSync !== false;
-                if (statusTeks) statusTeks.textContent = (cfg.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL) ? 'Terhubung Apps Script' : 'Lokal';
                 previewLogoInput();
                 syncLastSyncBadgeUI();
             }
@@ -2688,9 +2691,7 @@
             syncLastSyncBadgeUI();
             closeModal('modal-spreadsheet-config');
             showToast('Pengaturan Spreadsheet & Logo berhasil disimpan!');
-            if (appState.sheetConfig.autoSync) {
-                sinkronkanKeSpreadsheet(false);
-            }
+            tarikDataDariSpreadsheet(true);
         }
 
         function syncLastSyncBadgeUI() {
@@ -2698,12 +2699,30 @@
                 ? appState.sheetConfig.lastSyncAt
                 : '-';
             const headerBadge = document.getElementById('badge-last-sync-header');
+            const bannerBadge = document.getElementById('badge-sumber-data-banner');
+            const statusTeks = document.getElementById('cfg-status-teks');
             const cfgLast = document.getElementById('cfg-last-sync');
+            const diagTeks = document.getElementById('cfg-diag-teks');
+
+            const isSheet = lastDataSourceLabel.toLowerCase().includes('spreadsheet') || lastDataSourceLabel.toLowerCase().includes('sheet') || lastDataSourceLabel.toLowerCase().includes('publik');
+            const ringkasSumber = isSheet
+                ? `Spreadsheet (${lastDataSourceLabel})`
+                : 'Data Lokal';
+
             if (headerBadge) {
-                headerBadge.textContent = `Sync: ${syncText}`;
+                headerBadge.textContent = `${ringkasSumber} • ${syncText}`;
+            }
+            if (bannerBadge) {
+                bannerBadge.textContent = `Sumber: ${ringkasSumber}`;
+            }
+            if (statusTeks) {
+                statusTeks.textContent = ringkasSumber;
             }
             if (cfgLast) {
                 cfgLast.textContent = syncText === '-' ? 'Belum tersinkron' : syncText;
+            }
+            if (diagTeks) {
+                diagTeks.textContent = lastSyncDiagNote;
             }
         }
 
@@ -2730,6 +2749,8 @@
             }).then(() => {
                 const nowStr = new Date().toLocaleString('id-ID');
                 appState.sheetConfig.lastSyncAt = nowStr;
+                lastDataSourceLabel = 'Spreadsheet (Terkirim)';
+                lastSyncDiagNote = 'Data berhasil dikirim ke Apps Script. Tekan Tarik Data Sheet untuk verifikasi baca.';
                 saveState(appState, false);
                 syncLastSyncBadgeUI();
                 if (showFeedback) showToast('Permintaan sinkronisasi dikirim ke Google Sheets.');
@@ -2787,111 +2808,212 @@
             return parseFloat(s) || 0;
         }
 
+        function applyRemotePayloadToState(d, sourceLabel, diagText) {
+            if (!d || typeof d !== 'object') return false;
+
+            const hasRemoteNasabah = Array.isArray(d.nasabah) && d.nasabah.length > 0;
+            const hasRemoteTimbang = Array.isArray(d.penimbangan) && d.penimbangan.length > 0;
+            const hasRemoteTarik = Array.isArray(d.penarikan) && d.penarikan.length > 0;
+            const hasRemoteHarga = d.hargaPerBulan && typeof d.hargaPerBulan === 'object' && Object.keys(d.hargaPerBulan).length > 0;
+
+            if (hasRemoteNasabah) {
+                appState.nasabah = d.nasabah;
+            }
+            if (hasRemoteTimbang) {
+                appState.penimbangan = d.penimbangan;
+            }
+            if (hasRemoteTarik) {
+                appState.penarikan = d.penarikan;
+            }
+            if (hasRemoteHarga) {
+                appState.hargaPerBulan = { ...appState.hargaPerBulan, ...d.hargaPerBulan };
+            }
+            if (d.customHargaFlags && typeof d.customHargaFlags === 'object' && Object.keys(d.customHargaFlags).length > 0) {
+                appState.customHargaFlags = { ...appState.customHargaFlags, ...d.customHargaFlags };
+            }
+
+            const hasAnyData = hasRemoteNasabah || hasRemoteTimbang || hasRemoteTarik || hasRemoteHarga;
+            appState.sheetConfig.lastSyncAt = new Date().toLocaleString('id-ID');
+            if (hasAnyData) {
+                lastDataSourceLabel = sourceLabel || 'Spreadsheet';
+                lastSyncDiagNote = diagText || `Terbaca dari ${sourceLabel}: ${d.nasabah ? d.nasabah.length : 0} nasabah, ${d.penimbangan ? d.penimbangan.length : 0} timbangan.`;
+            } else {
+                lastSyncDiagNote = diagText || 'Terhubung ke Spreadsheet, tetapi baris data masih kosong.';
+            }
+            saveState(appState, false);
+            renderAll();
+            return hasAnyData;
+        }
+
+        function fetchAppsScriptJsonp(baseUrl, timeoutMs = 8000) {
+            return new Promise((resolve) => {
+                const cbName = 'simbahSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                let finished = false;
+                const script = document.createElement('script');
+
+                const cleanup = () => {
+                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                    if (script && script.parentNode) {
+                        script.parentNode.removeChild(script);
+                    }
+                };
+
+                const timer = setTimeout(() => {
+                    if (!finished) {
+                        finished = true;
+                        cleanup();
+                        resolve(null);
+                    }
+                }, timeoutMs);
+
+                window[cbName] = function (payload) {
+                    if (!finished) {
+                        finished = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        resolve(payload || null);
+                    }
+                };
+
+                const sep = baseUrl.includes('?') ? '&' : '?';
+                script.src = `${baseUrl}${sep}action=getAll&callback=${cbName}&_t=${Date.now()}`;
+                script.async = true;
+                script.onerror = function () {
+                    if (!finished) {
+                        finished = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        resolve(null);
+                    }
+                };
+                document.body.appendChild(script);
+            });
+        }
+
         function tarikDataDariPublicSheetFallback(showFeedback = false) {
             const cfg = appState.sheetConfig || {};
-            const tsvUrl = cfg.tsvUrl || DEFAULT_TSV_URL;
-            const csvUrl = cfg.csvUrl || DEFAULT_CSV_URL;
-            const targetUrl = tsvUrl || csvUrl;
-            if (!targetUrl) return Promise.resolve(false);
+            const candidates = [];
+            if (cfg.tsvUrl) candidates.push(cfg.tsvUrl);
+            if (cfg.csvUrl && cfg.csvUrl !== cfg.tsvUrl) candidates.push(cfg.csvUrl);
+            if (DEFAULT_TSV_URL && !candidates.includes(DEFAULT_TSV_URL)) candidates.push(DEFAULT_TSV_URL);
+            if (DEFAULT_CSV_URL && !candidates.includes(DEFAULT_CSV_URL)) candidates.push(DEFAULT_CSV_URL);
 
-            const delim = targetUrl.includes('output=csv') ? ',' : '\t';
-            return fetch(targetUrl, { cache: 'no-store' })
-                .then(res => res.ok ? res.text() : '')
-                .then(txt => {
-                    if (!txt || txt.trim().startsWith('<!DOCTYPE') || txt.trim().startsWith('<html')) {
-                        return false;
-                    }
-                    const rows = parseDelimitedText(txt, delim);
-                    if (!rows.length) return false;
+            const tryNext = (idx) => {
+                if (idx >= candidates.length) {
+                    lastSyncDiagNote = 'Gagal membaca TSV/CSV publik (pastikan sheet dipublikasikan ke web atau Apps Script diizinkan Anyone).';
+                    syncLastSyncBadgeUI();
+                    return Promise.resolve(false);
+                }
 
-                    const parsedNasabah = [];
-                    const parsedTimbang = [];
-                    const parsedTarik = [];
-                    const parsedHarga = {};
+                const rawCandidate = candidates[idx];
+                const sep = rawCandidate.includes('?') ? '&' : '?';
+                const targetUrl = `${rawCandidate}${sep}_t=${Date.now()}`;
+                const delim = rawCandidate.includes('output=csv') ? ',' : '\t';
 
-                    rows.forEach((r, idx) => {
-                        const tipe = String(r.tipe || r.jenis || r.sheet || '').toLowerCase();
-                        const id = String(r.id || r.kode || '').trim();
-                        const nama = String(r.nama || r.namalengkap || r.nasabah || '').trim();
-
-                        if (tipe.includes('nasabah') || (/^bs-/i.test(id) && nama)) {
-                            parsedNasabah.push({
-                                id: id || `NSB-${idx + 1}`,
-                                nama: nama || `Nasabah ${idx + 1}`,
-                                jenisKelamin: r.jeniskelamin || r.jk || 'Perempuan',
-                                nik: r.nik || '-',
-                                rt: r.rt || 'RT 12',
-                                rw: r.rw || 'RW 02',
-                                alamat: r.alamat || '-',
-                                hp: r.hp || r.nohp || '-'
-                            });
-                        } else if (tipe.includes('harga') || /^kat-/i.test(id) || (r.harga && !r.totalbruto && !r.bruto)) {
-                            const bln = String(r.bulan || appState.selectedMonth || '2026-12').slice(0, 7);
-                            if (!parsedHarga[bln]) parsedHarga[bln] = [];
-                            if (nama) {
-                                parsedHarga[bln].push({
-                                    id: id || `KAT-${idx + 1}`,
-                                    nama,
-                                    satuan: r.satuan || 'kg',
-                                    harga: parseNumberIndo(r.harga)
-                                });
-                            }
-                        } else if (tipe.includes('tarik') || /^trk-/i.test(id) || (r.nominal && !r.totalbruto && !r.bruto)) {
-                            const nom = parseNumberIndo(r.nominal);
-                            if (nom > 0) {
-                                parsedTarik.push({
-                                    id: id || `TRK-${idx + 1}`,
-                                    nasabahId: String(r.nasabahid || r.idnasabah || ''),
-                                    tanggal: String(r.tanggal || `${appState.selectedMonth}-11`),
-                                    nominal: nom,
-                                    keterangan: String(r.keterangan || 'Pencairan')
-                                });
-                            }
-                        } else if (tipe.includes('timbang') || /^tmb-/i.test(id) || r.totalbruto || r.bruto || r.totalberat) {
-                            const bruto = parseNumberIndo(r.totalbruto || r.bruto);
-                            const berat = parseNumberIndo(r.totalberat || r.berat);
-                            let items = [];
-                            if (r.itemsjson) {
-                                try { items = JSON.parse(r.itemsjson); } catch (e) { items = []; }
-                            }
-                            if (bruto > 0 || berat > 0) {
-                                const h70 = r.haknasabah != null && r.haknasabah !== '' ? parseNumberIndo(r.haknasabah) : Math.round(bruto * 0.7);
-                                const h20 = r.hakpengelola != null && r.hakpengelola !== '' ? parseNumberIndo(r.hakpengelola) : Math.round(bruto * 0.2);
-                                const h10 = r.hakkasrt != null && r.hakkasrt !== '' ? parseNumberIndo(r.hakkasrt) : (bruto - h70 - h20);
-                                const tgl = String(r.tanggal || `${appState.selectedMonth}-11`);
-                                const bln = String(r.bulan || tgl.slice(0, 7) || appState.selectedMonth || '2026-12').slice(0, 7);
-                                parsedTimbang.push({
-                                    id: id || `TMB-${idx + 1}`,
-                                    bulan: bln,
-                                    tanggal: tgl,
-                                    nasabahId: String(r.nasabahid || r.idnasabah || ''),
-                                    items,
-                                    totalBerat: berat,
-                                    totalBruto: bruto,
-                                    hakNasabah: h70,
-                                    hakPengelola: h20,
-                                    hakKasRT: h10
-                                });
-                            }
+                return fetch(targetUrl, { cache: 'no-store' })
+                    .then(res => res.ok ? res.text() : '')
+                    .then(txt => {
+                        if (!txt || txt.trim().startsWith('<!DOCTYPE') || txt.trim().startsWith('<html')) {
+                            return tryNext(idx + 1);
                         }
-                    });
+                        const rows = parseDelimitedText(txt, delim);
+                        if (!rows.length) {
+                            return tryNext(idx + 1);
+                        }
 
-                    const hasAnyRemoteData = parsedNasabah.length > 0 || parsedTimbang.length > 0 || parsedTarik.length > 0 || Object.keys(parsedHarga).length > 0;
-                    if (!hasAnyRemoteData) return false;
+                        const parsedNasabah = [];
+                        const parsedTimbang = [];
+                        const parsedTarik = [];
+                        const parsedHarga = {};
 
-                    if (parsedNasabah.length > 0) appState.nasabah = parsedNasabah;
-                    if (parsedTimbang.length > 0) appState.penimbangan = parsedTimbang;
-                    if (parsedTarik.length > 0) appState.penarikan = parsedTarik;
-                    if (Object.keys(parsedHarga).length > 0) {
-                        appState.hargaPerBulan = { ...appState.hargaPerBulan, ...parsedHarga };
-                    }
-                    appState.sheetConfig.lastSyncAt = new Date().toLocaleString('id-ID') + ' (Publik)';
-                    saveState(appState, false);
-                    renderAll();
-                    if (showFeedback) showToast('Data berhasil dibaca dari Spreadsheet publik.');
-                    return true;
-                })
-                .catch(() => false);
+                        rows.forEach((r, rIdx) => {
+                            const tipe = String(r.tipe || r.jenis || r.sheet || '').toLowerCase();
+                            const id = String(r.id || r.kode || '').trim();
+                            const nama = String(r.nama || r.namalengkap || r.nasabah || '').trim();
+
+                            if (tipe.includes('nasabah') || (/^bs-/i.test(id) && nama)) {
+                                parsedNasabah.push({
+                                    id: id || `NSB-${rIdx + 1}`,
+                                    nama: nama || `Nasabah ${rIdx + 1}`,
+                                    jenisKelamin: r.jeniskelamin || r.jk || 'Perempuan',
+                                    nik: r.nik || '-',
+                                    rt: r.rt || 'RT 12',
+                                    rw: r.rw || 'RW 02',
+                                    alamat: r.alamat || '-',
+                                    hp: r.hp || r.nohp || '-'
+                                });
+                            } else if (tipe.includes('harga') || /^kat-/i.test(id) || (r.harga && !r.totalbruto && !r.bruto)) {
+                                const bln = String(r.bulan || appState.selectedMonth || '2026-12').slice(0, 7);
+                                if (!parsedHarga[bln]) parsedHarga[bln] = [];
+                                if (nama) {
+                                    parsedHarga[bln].push({
+                                        id: id || `KAT-${rIdx + 1}`,
+                                        nama,
+                                        satuan: r.satuan || 'kg',
+                                        harga: parseNumberIndo(r.harga)
+                                    });
+                                }
+                            } else if (tipe.includes('tarik') || /^trk-/i.test(id) || (r.nominal && !r.totalbruto && !r.bruto)) {
+                                const nom = parseNumberIndo(r.nominal);
+                                if (nom > 0) {
+                                    parsedTarik.push({
+                                        id: id || `TRK-${rIdx + 1}`,
+                                        nasabahId: String(r.nasabahid || r.idnasabah || ''),
+                                        tanggal: String(r.tanggal || `${appState.selectedMonth}-11`),
+                                        nominal: nom,
+                                        keterangan: String(r.keterangan || 'Pencairan')
+                                    });
+                                }
+                            } else if (tipe.includes('timbang') || /^tmb-/i.test(id) || r.totalbruto || r.bruto || r.totalberat) {
+                                const bruto = parseNumberIndo(r.totalbruto || r.bruto);
+                                const berat = parseNumberIndo(r.totalberat || r.berat);
+                                let items = [];
+                                if (r.itemsjson) {
+                                    try { items = JSON.parse(r.itemsjson); } catch (e) { items = []; }
+                                }
+                                if (bruto > 0 || berat > 0) {
+                                    const h70 = r.haknasabah != null && r.haknasabah !== '' ? parseNumberIndo(r.haknasabah) : Math.round(bruto * 0.7);
+                                    const h20 = r.hakpengelola != null && r.hakpengelola !== '' ? parseNumberIndo(r.hakpengelola) : Math.round(bruto * 0.2);
+                                    const h10 = r.hakkasrt != null && r.hakkasrt !== '' ? parseNumberIndo(r.hakkasrt) : (bruto - h70 - h20);
+                                    const tgl = String(r.tanggal || `${appState.selectedMonth}-11`);
+                                    const bln = String(r.bulan || tgl.slice(0, 7) || appState.selectedMonth || '2026-12').slice(0, 7);
+                                    parsedTimbang.push({
+                                        id: id || `TMB-${rIdx + 1}`,
+                                        bulan: bln,
+                                        tanggal: tgl,
+                                        nasabahId: String(r.nasabahid || r.idnasabah || ''),
+                                        items,
+                                        totalBerat: berat,
+                                        totalBruto: bruto,
+                                        hakNasabah: h70,
+                                        hakPengelola: h20,
+                                        hakKasRT: h10
+                                    });
+                                }
+                            }
+                        });
+
+                        const applied = applyRemotePayloadToState(
+                            {
+                                nasabah: parsedNasabah,
+                                penimbangan: parsedTimbang,
+                                penarikan: parsedTarik,
+                                hargaPerBulan: parsedHarga
+                            },
+                            'Spreadsheet Publik',
+                            `Dibaca dari publik sheet: ${parsedNasabah.length} nasabah, ${parsedTimbang.length} timbangan.`
+                        );
+
+                        if (!applied) {
+                            return tryNext(idx + 1);
+                        }
+                        if (showFeedback) showToast('Data berhasil dibaca dari Google Spreadsheet!');
+                        return true;
+                    })
+                    .catch(() => tryNext(idx + 1));
+            };
+
+            return tryNext(0);
         }
 
         function tarikDataDariSpreadsheet(showFeedback = true) {
@@ -2900,7 +3022,8 @@
                 return tarikDataDariPublicSheetFallback(showFeedback);
             }
 
-            return fetch(`${url}?action=getAll`, { cache: 'no-store' })
+            const reqUrl = `${url}?action=getAll&_t=${Date.now()}`;
+            return fetch(reqUrl, { cache: 'no-store' })
                 .then(res => res.text())
                 .then(rawText => {
                     let json = null;
@@ -2911,51 +3034,48 @@
                     }
 
                     if (json && json.ok && json.data) {
-                        const d = json.data;
-                        const hasRemoteNasabah = Array.isArray(d.nasabah) && d.nasabah.length > 0;
-                        const hasRemoteTimbang = Array.isArray(d.penimbangan) && d.penimbangan.length > 0;
-                        const hasRemoteTarik = Array.isArray(d.penarikan) && d.penarikan.length > 0;
-                        const hasRemoteHarga = d.hargaPerBulan && typeof d.hargaPerBulan === 'object' && Object.keys(d.hargaPerBulan).length > 0;
-
-                        if (Array.isArray(d.nasabah)) {
-                            appState.nasabah = d.nasabah;
+                        const applied = applyRemotePayloadToState(
+                            json.data,
+                            'Spreadsheet',
+                            `Terhubung ke Apps Script (${(json.data.nasabah || []).length} nasabah, ${(json.data.penimbangan || []).length} timbangan).`
+                        );
+                        if (applied) {
+                            if (showFeedback) showToast('Data berhasil dimuat dari Google Spreadsheet!');
+                            return true;
                         }
-                        if (Array.isArray(d.penimbangan)) {
-                            appState.penimbangan = d.penimbangan;
-                        }
-                        if (Array.isArray(d.penarikan)) {
-                            appState.penarikan = d.penarikan;
-                        }
-                        if (hasRemoteHarga) {
-                            appState.hargaPerBulan = { ...appState.hargaPerBulan, ...d.hargaPerBulan };
-                        }
-                        if (d.customHargaFlags && typeof d.customHargaFlags === 'object') {
-                            appState.customHargaFlags = { ...appState.customHargaFlags, ...d.customHargaFlags };
-                        }
-
-                        appState.sheetConfig.lastSyncAt = new Date().toLocaleString('id-ID');
-                        saveState(appState, false);
-                        renderAll();
-
-                        if (!hasRemoteNasabah && !hasRemoteTimbang && !hasRemoteTarik) {
-                            return tarikDataDariPublicSheetFallback(false).then(usedFallback => {
-                                if (!usedFallback && showFeedback) {
-                                    showToast('Belum ada data di Google Spreadsheet.', 'info');
-                                }
-                            });
-                        }
-
-                        if (showFeedback) showToast('Data berhasil dimuat ulang dari Google Spreadsheet.');
-                        return;
+                        return tarikDataDariPublicSheetFallback(false).then(usedFb => {
+                            if (!usedFb && showFeedback) {
+                                showToast('Koneksi Spreadsheet aktif, namun baris data masih kosong.', 'info');
+                            }
+                            return usedFb;
+                        });
                     }
 
-                    return tarikDataDariPublicSheetFallback(showFeedback);
+                    throw new Error('Respons Apps Script bukan JSON valid atau diblokir');
                 })
                 .catch(() => {
-                    return tarikDataDariPublicSheetFallback(false).then(usedFallback => {
-                        if (!usedFallback && showFeedback) {
-                            showToast('Belum dapat menarik data online, memakai data lokal yang tersimpan.', 'info');
+                    return fetchAppsScriptJsonp(url).then(jsonpRes => {
+                        if (jsonpRes && jsonpRes.ok && jsonpRes.data) {
+                            const applied = applyRemotePayloadToState(
+                                jsonpRes.data,
+                                'Spreadsheet',
+                                `Terhubung via JSONP (${(jsonpRes.data.nasabah || []).length} nasabah, ${(jsonpRes.data.penimbangan || []).length} timbangan).`
+                            );
+                            if (applied) {
+                                if (showFeedback) showToast('Data berhasil dimuat dari Google Spreadsheet!');
+                                return true;
+                            }
                         }
+                        return tarikDataDariPublicSheetFallback(false).then(usedFb => {
+                            if (!usedFb) {
+                                lastSyncDiagNote = 'Tidak dapat membaca data online di browser ini (cek akses Web App "Anyone" atau koneksi internet HP).';
+                                syncLastSyncBadgeUI();
+                                if (showFeedback) {
+                                    showToast('Belum dapat membaca data Spreadsheet, memakai data lokal.', 'info');
+                                }
+                            }
+                            return usedFb;
+                        });
                     });
                 });
         }
@@ -3007,6 +3127,7 @@
                 ...fresh.sheetConfig,
                 ...(appState.sheetConfig || {})
             };
+            lastDataSourceLabel = 'Lokal';
             saveState(fresh, false);
             closeModal('modal-reset');
             renderAll();
