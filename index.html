@@ -649,11 +649,14 @@
                                     </div>
                                     <div>
                                         <label for="input-nasabah-timbang" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Nasabah</label>
-                                        <div class="flex items-center gap-1.5">
-                                            <input type="text" id="input-nasabah-timbang" list="daftar-nasabah-datalist" required placeholder="Contoh: Ibu Siti" class="w-full min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
-                                            <button type="button" onclick="openModalTambahNasabah()" title="Tambah nasabah baru" aria-label="Tambah nasabah baru" class="shrink-0 p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
-                                                <i data-lucide="user-plus" class="w-4 h-4"></i>
-                                            </button>
+                                        <div class="relative">
+                                            <div class="flex items-center gap-1.5">
+                                                <input type="text" id="input-nasabah-timbang" list="daftar-nasabah-datalist" autocomplete="off" required placeholder="Ketik atau pilih nama nasabah..." onfocus="tampilkanDropdownNasabahTimbang()" oninput="filterDropdownNasabahTimbang()" onblur="sembunyikanDropdownNasabahTimbangDelayed()" class="w-full min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
+                                                <button type="button" onclick="openModalTambahNasabah()" title="Tambah nasabah baru" aria-label="Tambah nasabah baru" class="shrink-0 p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                                                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                                </button>
+                                            </div>
+                                            <div id="dropdown-nasabah-timbang" class="hidden absolute left-0 right-10 top-full mt-1 z-30 max-h-48 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg divide-y divide-slate-100 dark:divide-slate-800"></div>
                                         </div>
                                         <datalist id="daftar-nasabah-datalist"></datalist>
                                     </div>
@@ -2993,6 +2996,80 @@ function doPost(e) {
         /* =====================================================================
            TAB 2: INPUT PENIMBANGAN MULTI-ITEM & PENARIKAN SALDO
            ===================================================================== */
+        let hideNasabahDropdownTimer = null;
+
+        function getDaftarNamaNasabahTerurut() {
+            const saldoMap = hitungSaldoSemuaNasabah();
+            return Object.values(saldoMap).sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+        }
+
+        function renderDropdownNasabahTimbang(keyword = '') {
+            const dropdown = document.getElementById('dropdown-nasabah-timbang');
+            if (!dropdown) return;
+
+            const query = String(keyword || '').trim().toLowerCase();
+            const semuaNasabah = getDaftarNamaNasabahTerurut();
+            const hasilFilter = query
+                ? semuaNasabah.filter(n =>
+                    n.nama.toLowerCase().includes(query) ||
+                    String(n.noInduk || '').toLowerCase().includes(query) ||
+                    String(n.alamat || '').toLowerCase().includes(query)
+                )
+                : semuaNasabah;
+
+            if (hasilFilter.length === 0) {
+                dropdown.innerHTML = `<div class="px-3 py-2.5 text-[11px] text-slate-400">Nama nasabah tidak ditemukan. Klik <strong class="text-emerald-700 dark:text-emerald-400">+</strong> untuk menambah baru.</div>`;
+                return;
+            }
+
+            dropdown.innerHTML = hasilFilter.map(n => `
+                <button type="button" onmousedown="pilihNasabahTimbangDariDropdown('${escapeHtml(n.nama).replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(n.nama)}</p>
+                        <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${escapeHtml(n.noInduk)} • ${escapeHtml(n.alamat)}</p>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400 shrink-0">${formatRupiah(n.saldo)}</span>
+                </button>
+            `).join('');
+        }
+
+        function tampilkanDropdownNasabahTimbang() {
+            if (hideNasabahDropdownTimer) {
+                clearTimeout(hideNasabahDropdownTimer);
+                hideNasabahDropdownTimer = null;
+            }
+            const inputEl = document.getElementById('input-nasabah-timbang');
+            const dropdown = document.getElementById('dropdown-nasabah-timbang');
+            if (!dropdown) return;
+            renderDropdownNasabahTimbang(inputEl ? inputEl.value : '');
+            dropdown.classList.remove('hidden');
+        }
+
+        function filterDropdownNasabahTimbang() {
+            const inputEl = document.getElementById('input-nasabah-timbang');
+            renderDropdownNasabahTimbang(inputEl ? inputEl.value : '');
+            const dropdown = document.getElementById('dropdown-nasabah-timbang');
+            if (dropdown) dropdown.classList.remove('hidden');
+        }
+
+        function sembunyikanDropdownNasabahTimbangDelayed() {
+            hideNasabahDropdownTimer = setTimeout(() => {
+                const dropdown = document.getElementById('dropdown-nasabah-timbang');
+                if (dropdown) dropdown.classList.add('hidden');
+            }, 140);
+        }
+
+        function pilihNasabahTimbangDariDropdown(namaNasabah) {
+            if (hideNasabahDropdownTimer) {
+                clearTimeout(hideNasabahDropdownTimer);
+                hideNasabahDropdownTimer = null;
+            }
+            const inputEl = document.getElementById('input-nasabah-timbang');
+            const dropdown = document.getElementById('dropdown-nasabah-timbang');
+            if (inputEl) inputEl.value = namaNasabah;
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
         function renderInputSelectsAndEstimasi() {
             const selectJenis = document.getElementById('input-jenis-sampah');
             if (selectJenis) {
