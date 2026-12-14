@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIMBAH - Sistem Informasi Pembukuan Bank Sampah ROLAS PAS Migunani</title>
+    <title>SIMBAH LINCAH - Sistem Informasi Pengolahan Bank Sampah Agar Lingkungan cantik, Asri dan Indah ROLAS PAS Migunani</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js untuk visualisasi grafik -->
@@ -241,9 +241,10 @@
                 </div>
                 <div class="mt-2.5 space-y-1">
                     <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800">
-                        <span class="text-lg sm:text-xl font-extrabold tracking-wide text-emerald-900 dark:text-emerald-200">SIMBAH</span>
+                        <span class="text-lg sm:text-xl font-extrabold tracking-wide text-emerald-900 dark:text-emerald-200">SIMBAH LINCAH</span>
                     </span>
-                    <h1 class="text-[11px] sm:text-xs font-extrabold text-slate-950 dark:text-white tracking-tight">Sistem Informasi Pembukuan Bank Sampah</h1>
+                    <h1 class="text-[11px] sm:text-xs font-extrabold text-slate-950 dark:text-white tracking-tight">Sistem Informasi Pengolahan Bank Sampah</h1>
+                    <h2 class="text-[11px] sm:text-xs font-extrabold text-slate-950 dark:text-white tracking-tight">Lingkungan cantik, Asri dan Indah</h2>
                     <p class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-rose-600 dark:text-rose-400">
                         ROLAS PAS Migunani
                     </p>
@@ -340,8 +341,8 @@
                         </div>
                         <div>
                             <h1 class="flex flex-col items-start leading-tight tracking-tight">
-                                <span class="text-xl sm:text-2xl font-black text-emerald-700 dark:text-emerald-300">SIMBAH</span>
-                                <span class="text-[11px] font-extrabold text-slate-950 dark:text-white mt-0.5">Sistem Informasi Pembukuan Bank Sampah</span>
+                                <span class="text-xl sm:text-2xl font-black text-emerald-700 dark:text-emerald-300">SIMBAH LINCAH</span>
+                                <span class="text-[11px] font-extrabold text-slate-950 dark:text-white mt-0.5">Sistem Informasi Pengelolaan Bank Sampah Lingkungan Cantik Asri dan Indah</span>
                                 <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.12em] text-rose-600 dark:text-rose-400 mt-0.5">
                                     ROLAS PAS Migunani
                                 </span>
@@ -356,10 +357,11 @@
                             <select id="periode-bulan" onchange="gantiPeriodeBulan()" class="periode-select-sharp rounded-lg text-xs sm:text-sm font-extrabold px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"></select>
                         </div>
 
-                        <div class="flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 gap-1.5 shadow-2xs">
+                        <button type="button" id="btn-role-aktif" onclick="bukaDaftarAkunAdmin()" title="Klik untuk melihat daftar Username & Password (khusus Admin Utama)" class="flex items-center bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 rounded-xl px-2.5 py-1.5 gap-1.5 shadow-2xs transition-colors">
                             <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0"></i>
                             <span id="badge-role-aktif" class="text-xs font-extrabold text-slate-800 dark:text-slate-100">Simbah (Admin Utama)</span>
-                        </div>
+                            <i data-lucide="key-round" id="icon-role-akun-hint" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+                        </button>
 
                         <span id="badge-last-sync-header" title="Status sinkronisasi lokal & Spreadsheet" class="hidden xl:inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
                             Lokal Aktif
@@ -1469,7 +1471,7 @@ function doPost(e) {
                     </div>
                     <div>
                         <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Edit Transaksi</h3>
-                        <p id="edit-trx-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Perbarui rincian mutasi periode terpilih</p>
+                        <p id="edit-trx-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Ubah rincian transaksi terpilih</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-edit-transaksi')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
@@ -1483,48 +1485,46 @@ function doPost(e) {
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="edit-trx-tgl" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal Transaksi</label>
-                        <input type="date" id="edit-trx-tgl" min="2026-01-01" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
+                        <label for="edit-trx-tgl" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal</label>
+                        <input type="date" id="edit-trx-tgl" min="2026-01-01" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
                     </div>
                     <div>
                         <label for="edit-trx-nasabah" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Nasabah</label>
-                        <input type="text" id="edit-trx-nasabah" list="daftar-nasabah-datalist" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
+                        <input type="text" id="edit-trx-nasabah" list="daftar-nasabah-datalist" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
                     </div>
                 </div>
 
-                <!-- Bidang khusus Setoran -->
                 <div id="edit-trx-setoran-fields" class="space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="edit-trx-jenis" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Jenis Sampah</label>
-                            <select id="edit-trx-jenis" onchange="syncHargaEditTransaksi()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600"></select>
-                        </div>
+                    <div>
+                        <label for="edit-trx-jenis" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Jenis Sampah</label>
+                        <select id="edit-trx-jenis" onchange="syncHargaEditTransaksi()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"></select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label for="edit-trx-berat" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Berat / Volume (<span id="edit-trx-satuan-label">kg</span>)</label>
-                            <input type="number" id="edit-trx-berat" step="0.01" min="0.01" oninput="updateEstimasiEditTransaksi()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
+                            <input type="number" id="edit-trx-berat" step="0.01" min="0.01" oninput="updateEstimasiEditTransaksi()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
                         </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="edit-trx-harga" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Harga Satuan (Rp)</label>
-                            <input type="number" id="edit-trx-harga" min="0" step="50" oninput="updateEstimasiEditTransaksi()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
+                            <input type="number" id="edit-trx-harga" step="50" min="0" oninput="updateEstimasiEditTransaksi()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Total Nominal Baru</label>
-                            <div id="edit-trx-estimasi-rp" class="w-full rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-2 text-xs font-black text-emerald-800 dark:text-emerald-200">Rp 0</div>
-                        </div>
+                    </div>
+                    <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-2 flex items-center justify-between text-xs font-extrabold text-emerald-800 dark:text-emerald-200">
+                        <span>Total Nilai Baru:</span>
+                        <span id="edit-trx-estimasi-rp">Rp 0</span>
                     </div>
                 </div>
 
-                <!-- Bidang khusus Penarikan -->
-                <div id="edit-trx-tarik-fields" class="hidden">
-                    <label for="edit-trx-nominal-tarik" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nominal Penarikan (Rp)</label>
-                    <input type="number" id="edit-trx-nominal-tarik" min="100" step="50" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-600">
+                <div id="edit-trx-tarik-fields" class="hidden space-y-3">
+                    <div>
+                        <label for="edit-trx-nominal-tarik" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nominal Penarikan (Rp)</label>
+                        <input type="number" id="edit-trx-nominal-tarik" step="500" min="500" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    </div>
                 </div>
 
                 <div>
-                    <label for="edit-trx-keterangan" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Catatan / Keterangan</label>
-                    <input type="text" id="edit-trx-keterangan" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
+                    <label for="edit-trx-keterangan" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Keterangan</label>
+                    <input type="text" id="edit-trx-keterangan" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-800 dark:text-slate-100">
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
@@ -1532,6 +1532,72 @@ function doPost(e) {
                     <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">Simpan Perubahan</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL DAFTAR AKUN, USERNAME & PASSWORD (KHUSUS ADMIN UTAMA) -->
+    <div id="modal-daftar-akun-admin" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 no-print overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 fade-in my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Daftar Username &amp; Password Akun</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Kelola akses masuk untuk Admin Utama, Petugas, dan Warga</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-daftar-akun-admin')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+                            <th class="py-2.5 px-3">Peran Akses</th>
+                            <th class="py-2.5 px-3">Username</th>
+                            <th class="py-2.5 px-3">Password / PIN</th>
+                            <th class="py-2.5 px-3 text-center">Salin</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-daftar-akun-admin" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
+                </table>
+            </div>
+
+            <!-- Form Ubah Password Akun -->
+            <form onsubmit="simpanPerubahanAkunAdmin(event)" class="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700 p-3.5 space-y-2.5">
+                <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100">Ubah Username / Password Akun</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                        <label for="edit-akun-role" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Pilih Peran</label>
+                        <select id="edit-akun-role" onchange="isiFormEditAkunAdmin()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                            <option value="admin">Admin Utama</option>
+                            <option value="petugas">Petugas Timbang</option>
+                            <option value="warga">Warga / Nasabah</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="edit-akun-username" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Username</label>
+                        <input type="text" id="edit-akun-username" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    </div>
+                    <div>
+                        <label for="edit-akun-pin" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Password Baru</label>
+                        <input type="text" id="edit-akun-pin" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-800 dark:text-slate-100">
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition-colors">
+                        Simpan Kredensial
+                    </button>
+                </div>
+            </form>
+
+            <div class="flex items-center justify-end pt-1">
+                <button type="button" onclick="closeModal('modal-daftar-akun-admin')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">Tutup</button>
+            </div>
         </div>
     </div>
 
@@ -2001,7 +2067,11 @@ function doPost(e) {
             },
             auth: {
                 username: 'simbah',
-                pin: 'Rahasia29317!'
+                pin: 'Rahasia29317!',
+                petugasUsername: 'petugas',
+                petugasPin: 'Simbah 1234567',
+                wargaUsername: 'warga',
+                wargaPin: 'Lihat Simbah'
             }
         };
 
@@ -2440,6 +2510,10 @@ function doPost(e) {
 
             const validAdminUser = (state.auth.username || 'simbah').toLowerCase();
             const validAdminPin = state.auth.pin || 'Rahasia29317!';
+            const validPetugasUser = (state.auth.petugasUsername || 'petugas').toLowerCase();
+            const validPetugasPin = state.auth.petugasPin || 'Simbah 1234567';
+            const validWargaUser = (state.auth.wargaUsername || 'warga').toLowerCase();
+            const validWargaPin = state.auth.wargaPin || 'Lihat Simbah';
 
             let detectedRole = null;
             let roleLabel = '';
@@ -2447,10 +2521,10 @@ function doPost(e) {
             if (username === validAdminUser && pin === validAdminPin) {
                 detectedRole = 'admin';
                 roleLabel = 'Simbah (Admin Utama)';
-            } else if (username === 'petugas' && pin === 'Simbah 1234567') {
+            } else if (username === validPetugasUser && pin === validPetugasPin) {
                 detectedRole = 'petugas';
                 roleLabel = 'Petugas Penimbangan';
-            } else if (username === 'warga' && pin === 'Lihat Simbah') {
+            } else if (username === validWargaUser && pin === validWargaPin) {
                 detectedRole = 'warga';
                 roleLabel = 'Warga / Nasabah';
             }
@@ -2475,6 +2549,8 @@ function doPost(e) {
 
         function terapkanHakAksesRole() {
             const badge = document.getElementById('badge-role-aktif');
+            const btnRole = document.getElementById('btn-role-aktif');
+            const iconHint = document.getElementById('icon-role-akun-hint');
             const tabInputBtn = document.getElementById('nav-tab-input');
             const tabHargaBtn = document.getElementById('nav-tab-harga');
             const tabResetBtn = document.getElementById('nav-tab-reset');
@@ -2483,6 +2559,8 @@ function doPost(e) {
 
             if (state.role === 'admin') {
                 if (badge) badge.textContent = 'Simbah (Admin Utama)';
+                if (btnRole) btnRole.classList.add('cursor-pointer');
+                if (iconHint) iconHint.classList.remove('hidden');
                 if (tabInputBtn) tabInputBtn.classList.remove('hidden');
                 if (tabHargaBtn) tabHargaBtn.classList.remove('hidden');
                 if (tabResetBtn) tabResetBtn.classList.remove('hidden');
@@ -2490,6 +2568,8 @@ function doPost(e) {
                 if (btnHeroInput) btnHeroInput.classList.remove('hidden');
             } else if (state.role === 'petugas') {
                 if (badge) badge.textContent = 'Petugas Penimbangan';
+                if (btnRole) btnRole.classList.remove('cursor-pointer');
+                if (iconHint) iconHint.classList.add('hidden');
                 if (tabInputBtn) tabInputBtn.classList.remove('hidden');
                 if (tabHargaBtn) tabHargaBtn.classList.add('hidden');
                 if (tabResetBtn) tabResetBtn.classList.add('hidden');
@@ -2497,6 +2577,8 @@ function doPost(e) {
                 if (btnHeroInput) btnHeroInput.classList.remove('hidden');
             } else {
                 if (badge) badge.textContent = 'Warga / Nasabah';
+                if (btnRole) btnRole.classList.remove('cursor-pointer');
+                if (iconHint) iconHint.classList.add('hidden');
                 if (tabInputBtn) tabInputBtn.classList.add('hidden');
                 if (tabHargaBtn) tabHargaBtn.classList.add('hidden');
                 if (tabResetBtn) tabResetBtn.classList.add('hidden');
@@ -2511,6 +2593,109 @@ function doPost(e) {
             if (btnDashboardTambahNasabah) {
                 btnDashboardTambahNasabah.classList.toggle('hidden', state.role === 'warga');
             }
+        }
+
+        function getDaftarSemuaAkunSistem() {
+            return [
+                {
+                    role: 'admin',
+                    label: 'Admin Utama (Simbah)',
+                    username: state.auth.username || 'simbah',
+                    pin: state.auth.pin || 'Rahasia29317!'
+                },
+                {
+                    role: 'petugas',
+                    label: 'Petugas Penimbangan',
+                    username: state.auth.petugasUsername || 'petugas',
+                    pin: state.auth.petugasPin || 'Simbah 1234567'
+                },
+                {
+                    role: 'warga',
+                    label: 'Warga / Nasabah',
+                    username: state.auth.wargaUsername || 'warga',
+                    pin: state.auth.wargaPin || 'Lihat Simbah'
+                }
+            ];
+        }
+
+        function bukaDaftarAkunAdmin() {
+            if (state.role !== 'admin') {
+                showToast('Hanya Simbah (Admin Utama) yang dapat melihat daftar username & password.', 'warning');
+                return;
+            }
+            renderTabelAkunAdmin();
+            isiFormEditAkunAdmin();
+            openModal('modal-daftar-akun-admin');
+        }
+
+        function renderTabelAkunAdmin() {
+            const tbody = document.getElementById('tbody-daftar-akun-admin');
+            if (!tbody) return;
+            const daftar = getDaftarSemuaAkunSistem();
+            tbody.innerHTML = daftar.map(akun => `
+                <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                    <td class="py-2.5 px-3 font-extrabold text-slate-800 dark:text-slate-100">${escapeHtml(akun.label)}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(akun.username)}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-slate-800 dark:text-slate-200">${escapeHtml(akun.pin)}</td>
+                    <td class="py-2.5 px-3 text-center">
+                        <button type="button" onclick="salinKredensialAkun('${escapeHtml(akun.username).replace(/'/g, "\\'")}', '${escapeHtml(akun.pin).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-100">
+                            Salin
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function salinKredensialAkun(username, pin) {
+            const teks = `Username: ${username} | Password: ${pin}`;
+            const temp = document.createElement('textarea');
+            temp.value = teks;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Disalin: ${teks}`, 'success');
+            } catch (e) {
+                showToast(teks, 'info');
+            }
+            temp.remove();
+        }
+
+        function isiFormEditAkunAdmin() {
+            const role = document.getElementById('edit-akun-role')?.value || 'admin';
+            const daftar = getDaftarSemuaAkunSistem();
+            const target = daftar.find(a => a.role === role) || daftar[0];
+            const userEl = document.getElementById('edit-akun-username');
+            const pinEl = document.getElementById('edit-akun-pin');
+            if (userEl) userEl.value = target.username;
+            if (pinEl) pinEl.value = target.pin;
+        }
+
+        function simpanPerubahanAkunAdmin(e) {
+            e.preventDefault();
+            if (state.role !== 'admin') return;
+            const role = document.getElementById('edit-akun-role').value;
+            const usernameBaru = document.getElementById('edit-akun-username').value.trim();
+            const pinBaru = document.getElementById('edit-akun-pin').value.trim();
+            if (!usernameBaru || !pinBaru) {
+                showToast('Username dan password tidak boleh kosong.', 'warning');
+                return;
+            }
+            if (role === 'admin') {
+                state.auth.username = usernameBaru;
+                state.auth.pin = pinBaru;
+            } else if (role === 'petugas') {
+                state.auth.petugasUsername = usernameBaru;
+                state.auth.petugasPin = pinBaru;
+            } else {
+                state.auth.wargaUsername = usernameBaru;
+                state.auth.wargaPin = pinBaru;
+            }
+            try {
+                localStorage.setItem(STORAGE_KEYS.auth, JSON.stringify(state.auth));
+            } catch (err) {}
+            renderTabelAkunAdmin();
+            showToast('Username & password berhasil diperbarui.', 'success');
         }
 
         /* =====================================================================
@@ -4123,7 +4308,7 @@ function doPost(e) {
 
             doc.setFontSize(14);
             doc.setTextColor(4, 120, 87);
-            doc.text('SIMBAH - Sistem Informasi Pembukuan Bank Sampah', 14, 14);
+            doc.text('SIMBAH LINCAH- Sistem Informasi Pengelolaan Bank Sampah Lingkungan Cantik Asri dan Indah', 14, 14);
             doc.setFontSize(11);
             doc.setTextColor(15, 23, 42);
             doc.text('BANK SAMPAH "ROLAS PAS MIGUNANI" — RT 12 RW 02 Patangpukuhan, Wirobrajan, Yogyakarta', 14, 20);
@@ -4753,7 +4938,7 @@ function doPost(e) {
 
             doc.setFontSize(14);
             doc.setTextColor(4, 120, 87);
-            doc.text('SIMBAH - Sistem Informasi Pembukuan Bank Sampah', 14, 15);
+            doc.text('SIMBAH LINCAH - Sistem Informasi Pengelolaan Bank Sampah Lingkungan Cantik, Asri dan Indah', 14, 15);
             doc.setFontSize(10);
             doc.setTextColor(51, 65, 85);
             doc.text(`ROLAS PAS Migunani | Buku Besar Transaksi — Periode Aktif: ${periodeLabel} (Mulai Tahun 2026)`, 14, 21);
