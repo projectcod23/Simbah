@@ -153,7 +153,7 @@
         const EARLY_LOGO_PRIMARY = 'https://lh3.googleusercontent.com/d/1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI=w400';
         const EARLY_LOGO_FALLBACK = 'https://drive.google.com/thumbnail?id=1c3sefWMhGyLaSpOG_7Yj_JOPgtVxqhRI&sz=w400';
         /* Tempelkan URL Web App Google Apps Script (.../exec) Anda di bawah ini agar tertanam permanen */
-        const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbz_-Xs-wKINRrQD8-aXEEFQKOvDFQ3EVUf5-g_UaY8maP7sp-1if0NVMB1B2INFVOGA/exec';
+        const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxwXbixkJ0PcmW5ddb3jbcAGsAyChGP81d9Cap3KrmH4rI5516ELmkSS8DiVPNHcHNS/exec';
 
         function normalizeLogoUrl(rawUrl) {
             const url = String(rawUrl || '').trim();
@@ -1217,77 +1217,241 @@
                             <span>Salin Kode Apps Script</span>
                         </button>
                     </div>
-                    <textarea id="kode-apps-script-template" readonly rows="8" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 font-mono text-[10px] text-slate-800 dark:text-slate-200">function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('SIMBAH_JSON') || ss.insertSheet('SIMBAH_JSON');
-  var raw = String(sheet.getRange('A1').getValue() || '').trim();
-  var payload = raw ? JSON.parse(raw) : { ok: true, empty: true };
-  payload.ok = true;
-  return ContentService.createTextOutput(JSON.stringify(payload))
-    .setMimeType(ContentService.MimeType.JSON);
+                    <textarea id="kode-apps-script-template" readonly rows="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 font-mono text-[10px] text-slate-800 dark:text-slate-200">/**
+ * GOOGLE APPS SCRIPT WEB APP — SIMBAH (Bank Sampah ROLAS PAS Migunani)
+ * Multi-Tahun (2026+)
+ */
+const SHEET_NAMES = {
+  jsonState: 'SIMBAH_JSON',
+  bukuBesar: 'Buku_Besar_Transaksi',
+  nasabah: 'Data_Nasabah',
+  jenisSampah: 'Tarif_Jenis_Sampah',
+  pembagian: 'Pembagian_Hasil_70_20_10',
+  rekapJenis: 'Rekap_Jenis_Sampah'
+};
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const jsonSheet = getOrCreateSheet(ss, SHEET_NAMES.jsonState);
+    const rawJson = String(jsonSheet.getRange('A1').getValue() || '').trim();
+    if (!rawJson) {
+      return createJsonResponse({
+        ok: true,
+        empty: true,
+        message: 'Spreadsheet terhubung, belum ada data tersimpan di SIMBAH_JSON.'
+      });
+    }
+    const parsed = JSON.parse(rawJson);
+    parsed.ok = true;
+    parsed.empty = false;
+    return createJsonResponse(parsed);
+  } catch (err) {
+    return createJsonResponse({
+      ok: false,
+      error: String(err && err.message ? err.message : err)
+    });
+  }
 }
 
 function doPost(e) {
-  var lock = LockService.getScriptLock();
+  const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var jsonSheet = ss.getSheetByName('SIMBAH_JSON') || ss.insertSheet('SIMBAH_JSON');
-    var body = JSON.parse(e.postData.contents || '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    const body = JSON.parse(rawBody);
+
+    const jsonSheet = getOrCreateSheet(ss, SHEET_NAMES.jsonState);
     jsonSheet.getRange('A1').setValue(JSON.stringify(body));
-    jsonSheet.getRange('A2').setValue('Terakhir sinkron: ' + new Date());
+    jsonSheet.getRange('A2').setValue(
+      'Terakhir sinkron: ' +
+      Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH:mm:ss') +
+      ' WIB'
+    );
+    jsonSheet.getRange('A3').setValue('Periode Aktif: ' + (body.periodeAktif || '-'));
 
-    var trxList = Array.isArray(body.transaksi) ? body.transaksi : [];
-    var nasabahList = Array.isArray(body.nasabahList) ? body.nasabahList : [];
-    var jenisList = Array.isArray(body.jenisSampah) ? body.jenisSampah : [];
+    const transaksi = Array.isArray(body.transaksi) ? body.transaksi : [];
+    const nasabahList = Array.isArray(body.nasabahList) ? body.nasabahList : [];
+    const jenisSampah = Array.isArray(body.jenisSampah) ? body.jenisSampah : [];
 
-    // 1. Sheet Buku Besar
-    var trxSheet = ss.getSheetByName('Buku_Besar_2026') || ss.insertSheet('Buku_Besar_2026');
-    trxSheet.clearContents();
-    trxSheet.appendRow(['ID', 'Tanggal', 'Periode', 'Tipe', 'Nasabah', 'Kode', 'Jenis Sampah', 'Satuan', 'Volume', 'Harga Satuan', 'Nominal', 'Keterangan']);
-    trxList.forEach(function(t) {
-      trxSheet.appendRow([t.id, t.tanggal, t.periode, t.tipe, t.nasabah, t.jenisKode, t.jenisNama, t.satuan, t.beratKg, t.hargaPerKg, t.nominal, t.keterangan]);
+    syncBukuBesarSheet(ss, transaksi);
+    syncNasabahSheet(ss, nasabahList, transaksi);
+    syncJenisSampahSheet(ss, jenisSampah);
+    syncRekapJenisSheet(ss, jenisSampah, transaksi);
+    syncPembagianHasilSheet(ss, nasabahList, transaksi);
+
+    return createJsonResponse({
+      ok: true,
+      updatedAt: new Date().toISOString(),
+      counts: {
+        transaksi: transaksi.length,
+        nasabah: nasabahList.length,
+        jenisSampah: jenisSampah.length
+      }
     });
-
-    // 2. Sheet Data Nasabah & Saldo
-    var saldoMap = {};
-    trxList.forEach(function(t) {
-      var nm = String(t.nasabah || '').trim();
-      if (!saldoMap[nm]) saldoMap[nm] = { berat: 0, setor: 0, tarik: 0 };
-      if (t.tipe === 'setoran') { saldoMap[nm].berat += Number(t.beratKg)||0; saldoMap[nm].setor += Number(t.nominal)||0; }
-      else if (t.tipe === 'penarikan') { saldoMap[nm].tarik += Number(t.nominal)||0; }
+  } catch (err) {
+    return createJsonResponse({
+      ok: false,
+      error: String(err && err.message ? err.message : err)
     });
-    var nSheet = ss.getSheetByName('Data_Nasabah') || ss.insertSheet('Data_Nasabah');
-    nSheet.clearContents();
-    nSheet.appendRow(['No Induk', 'Nama Nasabah', 'L/P', 'NIK', 'RT', 'RW', 'Alamat', 'Total Berat', 'Setoran', 'Penarikan', 'Sisa Saldo']);
-    nasabahList.forEach(function(n) {
-      var st = saldoMap[n.nama] || { berat: 0, setor: 0, tarik: 0 };
-      nSheet.appendRow([n.noInduk, n.nama, n.jenisKelamin, n.nik, n.rt, n.rw, n.alamat, st.berat, st.setor, st.tarik, st.setor - st.tarik]);
-    });
-
-    // 3. Sheet Pembagian Hasil 70% / 20% / 10%
-    var pSheet = ss.getSheetByName('Pembagian_Hasil_70_20_10') || ss.insertSheet('Pembagian_Hasil_70_20_10');
-    pSheet.clearContents();
-    pSheet.appendRow(['No Induk', 'Nama Nasabah', 'Total Volume', 'Hasil Timbang 100%', 'Nasabah 70%', 'Pengelola 20%', 'Kas RT 10%']);
-    nasabahList.forEach(function(n) {
-      var st = saldoMap[n.nama] || { berat: 0, setor: 0 };
-      var b = Math.round(st.setor), p70 = Math.round(b*0.7), p20 = Math.round(b*0.2);
-      pSheet.appendRow([n.noInduk, n.nama, st.berat, b, p70, p20, Math.max(0, b - p70 - p20)]);
-    });
-
-    // 4. Sheet Tarif Jenis Sampah
-    var jSheet = ss.getSheetByName('Tarif_Jenis_Sampah') || ss.insertSheet('Tarif_Jenis_Sampah');
-    jSheet.clearContents();
-    jSheet.appendRow(['ID', 'Kode', 'Jenis Sampah', 'Kategori', 'Satuan', 'Harga Beli']);
-    jenisList.forEach(function(j) {
-      jSheet.appendRow([j.id, j.kode, j.nama, j.kategori, j.satuan, j.harga]);
-    });
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: new Date().toISOString() }))
-      .setMimeType(ContentService.MimeType.JSON);
   } finally {
     lock.releaseLock();
   }
+}
+
+function syncBukuBesarSheet(ss, transaksi) {
+  const sheet = getOrCreateSheet(ss, SHEET_NAMES.bukuBesar);
+  sheet.clearContents();
+  const headers = [
+    'ID Transaksi', 'Tanggal', 'Periode', 'Tipe Mutasi', 'Nama Nasabah',
+    'Kode Sampah', 'Jenis Sampah', 'Satuan', 'Volume / Berat',
+    'Harga Satuan (Rp)', 'Nominal (Rp)', 'Keterangan'
+  ];
+  const rows = transaksi.map(function (t) {
+    return [
+      t.id || '', t.tanggal || '', t.periode || '',
+      String(t.tipe || '').toUpperCase(), t.nasabah || '',
+      t.jenisKode || '-', t.jenisNama || '', t.satuan || '-',
+      Number(t.beratKg) || 0, Number(t.hargaPerKg) || 0,
+      Number(t.nominal) || 0, t.keterangan || ''
+    ];
+  });
+  writeTableWithStyle(sheet, headers, rows, '#047857');
+  if (rows.length > 0) {
+    sheet.getRange(2, 9, rows.length, 1).setNumberFormat('#,##0.00');
+    sheet.getRange(2, 10, rows.length, 2).setNumberFormat('"Rp" #,##0');
+  }
+}
+
+function syncNasabahSheet(ss, nasabahList, transaksi) {
+  const sheet = getOrCreateSheet(ss, SHEET_NAMES.nasabah);
+  sheet.clearContents();
+  const saldoMap = {};
+  transaksi.forEach(function (t) {
+    const nama = String(t.nasabah || '').trim();
+    if (!nama) return;
+    if (!saldoMap[nama]) saldoMap[nama] = { berat: 0, setoran: 0, tarik: 0 };
+    const nom = Number(t.nominal) || 0;
+    if (t.tipe === 'setoran') {
+      saldoMap[nama].berat += Number(t.beratKg) || 0;
+      saldoMap[nama].setoran += nom;
+    } else if (t.tipe === 'penarikan') {
+      saldoMap[nama].tarik += nom;
+    }
+  });
+  const headers = [
+    'No. Induk', 'Nama Nasabah', 'L/P', 'NIK', 'RT', 'RW', 'Alamat',
+    'Total Berat (Kg/Pcs)', 'Total Setoran (Rp)', 'Total Tarik (Rp)', 'Sisa Saldo (Rp)'
+  ];
+  const rows = nasabahList.map(function (n) {
+    const nama = String(n.nama || '').trim();
+    const stat = saldoMap[nama] || { berat: 0, setoran: 0, tarik: 0 };
+    return [
+      n.noInduk || '-', nama, n.jenisKelamin || '-', n.nik || '-',
+      n.rt || 'RT 12', n.rw || 'RW 02', n.alamat || '-',
+      stat.berat, stat.setoran, stat.tarik, stat.setoran - stat.tarik
+    ];
+  });
+  writeTableWithStyle(sheet, headers, rows, '#0f766e');
+  if (rows.length > 0) {
+    sheet.getRange(2, 8, rows.length, 1).setNumberFormat('#,##0.00');
+    sheet.getRange(2, 9, rows.length, 3).setNumberFormat('"Rp" #,##0');
+  }
+}
+
+function syncJenisSampahSheet(ss, jenisSampah) {
+  const sheet = getOrCreateSheet(ss, SHEET_NAMES.jenisSampah);
+  sheet.clearContents();
+  const headers = ['ID', 'Kode', 'Jenis Sampah', 'Kategori', 'Satuan', 'Harga Beli (Rp)'];
+  const rows = jenisSampah.map(function (j) {
+    return [j.id || '', j.kode || '', j.nama || '', j.kategori || '', j.satuan || 'kg', Number(j.harga) || 0];
+  });
+  writeTableWithStyle(sheet, headers, rows, '#0369a1');
+  if (rows.length > 0) {
+    sheet.getRange(2, 6, rows.length, 1).setNumberFormat('"Rp" #,##0');
+  }
+}
+
+function syncRekapJenisSheet(ss, jenisSampah, transaksi) {
+  const sheet = getOrCreateSheet(ss, SHEET_NAMES.rekapJenis);
+  sheet.clearContents();
+  const aggMap = {};
+  transaksi.forEach(function (t) {
+    if (t.tipe !== 'setoran') return;
+    const key = String(t.jenisNama || '').trim();
+    if (!key) return;
+    if (!aggMap[key]) aggMap[key] = { volume: 0, nilai: 0 };
+    aggMap[key].volume += Number(t.beratKg) || 0;
+    aggMap[key].nilai += Number(t.nominal) || 0;
+  });
+  const headers = ['No', 'Kode', 'Jenis Sampah', 'Kategori', 'Satuan', 'Harga Satuan (Rp)', 'Total Volume', 'Total Nilai (Rp)'];
+  const rows = jenisSampah.map(function (j, idx) {
+    const nama = String(j.nama || '').trim();
+    const stat = aggMap[nama] || { volume: 0, nilai: 0 };
+    return [idx + 1, j.kode || '-', nama, j.kategori || '-', j.satuan || 'kg', Number(j.harga) || 0, stat.volume, stat.nilai];
+  });
+  writeTableWithStyle(sheet, headers, rows, '#065f46');
+  if (rows.length > 0) {
+    sheet.getRange(2, 6, rows.length, 1).setNumberFormat('"Rp" #,##0');
+    sheet.getRange(2, 7, rows.length, 1).setNumberFormat('#,##0.00');
+    sheet.getRange(2, 8, rows.length, 1).setNumberFormat('"Rp" #,##0');
+  }
+}
+
+function syncPembagianHasilSheet(ss, nasabahList, transaksi) {
+  const sheet = getOrCreateSheet(ss, SHEET_NAMES.pembagian);
+  sheet.clearContents();
+  const brutoMap = {};
+  transaksi.forEach(function (t) {
+    if (t.tipe !== 'setoran') return;
+    const nama = String(t.nasabah || '').trim();
+    if (!nama) return;
+    if (!brutoMap[nama]) brutoMap[nama] = { berat: 0, bruto: 0 };
+    brutoMap[nama].berat += Number(t.beratKg) || 0;
+    brutoMap[nama].bruto += Number(t.nominal) || 0;
+  });
+  const headers = [
+    'No. Induk', 'Nama Nasabah', 'Total Volume', 'Hasil Timbang 100% (Rp)',
+    'Porsi Nasabah 70% (Rp)', 'Porsi Pengelola 20% (Rp)', 'Porsi Kas RT 10% (Rp)'
+  ];
+  const rows = nasabahList.map(function (n) {
+    const nama = String(n.nama || '').trim();
+    const item = brutoMap[nama] || { berat: 0, bruto: 0 };
+    const bruto = Math.round(item.bruto);
+    const p70 = Math.round(bruto * 0.7);
+    const p20 = Math.round(bruto * 0.2);
+    const p10 = Math.max(0, bruto - p70 - p20);
+    return [n.noInduk || '-', nama, item.berat, bruto, p70, p20, p10];
+  });
+  writeTableWithStyle(sheet, headers, rows, '#b45309');
+  if (rows.length > 0) {
+    sheet.getRange(2, 3, rows.length, 1).setNumberFormat('#,##0.00');
+    sheet.getRange(2, 4, rows.length, 4).setNumberFormat('"Rp" #,##0');
+  }
+}
+
+function getOrCreateSheet(ss, name) {
+  return ss.getSheetByName(name) || ss.insertSheet(name);
+}
+
+function writeTableWithStyle(sheet, headers, rows, headerHexColor) {
+  sheet.getRange(1, 1, 1, headers.length)
+    .setValues([headers])
+    .setFontWeight('bold')
+    .setFontColor('#ffffff')
+    .setBackground(headerHexColor);
+  sheet.setFrozenRows(1);
+  if (rows.length > 0) {
+    sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  }
+  sheet.autoResizeColumns(1, headers.length);
+}
+
+function createJsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }</textarea>
                 </div>
             </details>
@@ -1321,7 +1485,7 @@ function doPost(e) {
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
                         <label for="input-tahun-nasabah" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tahun Induk (≥ 2026)</label>
-                        <input type="number" id="input-tahun-nasabah" min="2026" max="2099" required oninput="updatePratinjauNoIndukNasabah()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
+                        <input type="number" id="input-tahun-nasabah" min="2026" max="2199" required oninput="updatePratinjauNoIndukNasabah()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
                     </div>
                     <div class="sm:col-span-2">
                         <label for="preview-no-induk-nasabah" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">No. Induk Nasabah Otomatis</label>
@@ -2034,7 +2198,18 @@ function doPost(e) {
         function getDaftarPeriodeMulai2026() {
             const list = [];
             const now = new Date();
-            const maxYear = Math.max(TAHUN_MULAI_PENIMBANGAN, now.getFullYear());
+            const currentYear = isNaN(now.getFullYear()) ? TAHUN_MULAI_PENIMBANGAN : now.getFullYear();
+            let maxYearInData = TAHUN_MULAI_PENIMBANGAN;
+            if (Array.isArray(state.transaksi)) {
+                state.transaksi.forEach(t => {
+                    const y = parseInt(String(t && (t.tanggal || t.periode) || '').slice(0, 4), 10);
+                    if (!isNaN(y) && y > maxYearInData) maxYearInData = y;
+                });
+            }
+            const aktifYear = parseInt(String(state.periodeAktif || '').slice(0, 4), 10);
+            if (!isNaN(aktifYear) && aktifYear > maxYearInData) maxYearInData = aktifYear;
+
+            const maxYear = Math.max(TAHUN_MULAI_PENIMBANGAN + 4, currentYear + 2, maxYearInData + 1);
             for (let y = TAHUN_MULAI_PENIMBANGAN; y <= maxYear; y++) {
                 for (let m = 1; m <= 12; m++) {
                     const mm = String(m).padStart(2, '0');
@@ -2050,11 +2225,11 @@ function doPost(e) {
         }
 
         function clampPeriodeKe2026(periodeStr) {
-            const daftar = getDaftarPeriodeMulai2026();
             if (!periodeStr || typeof periodeStr !== 'string') {
                 return '2026-06';
             }
-            const match = periodeStr.match(/^(\d{4})-(\d{2})/);
+            const trimmed = periodeStr.trim();
+            const match = trimmed.match(/^(\d{4})-(\d{1,2})/);
             if (!match) {
                 return '2026-06';
             }
@@ -2066,9 +2241,7 @@ function doPost(e) {
             if (isNaN(bulan) || bulan < 1 || bulan > 12) {
                 bulan = 6;
             }
-            const normalized = `${tahun}-${String(bulan).padStart(2, '0')}`;
-            const exists = daftar.some(item => item.value === normalized);
-            return exists ? normalized : '2026-06';
+            return `${tahun}-${String(bulan).padStart(2, '0')}`;
         }
 
         function formatPeriodeLabel(periodeStr) {
@@ -2224,27 +2397,32 @@ function doPost(e) {
                 if (badgeHeaderEl) {
                     badgeHeaderEl.textContent = statusMode === 'syncing'
                         ? 'Menyinkronkan...'
-                        : webhookUrl
-                            ? lastSyncText
-                            : 'Lokal Aktif';
+                        : lastSyncText;
                 }
 
                 if (modalStatusEl) {
                     modalStatusEl.textContent = webhookUrl
-                        ? `Web App aktif (${lastSyncText})`
-                        : 'Mode penyimpanan lokal aktif (URL Web App belum diatur)';
+                        ? `Terhubung ke Google Apps Script (${lastSyncText})`
+                        : 'Sinkronisasi data dengan Google Spreadsheet';
                 }
             } catch (err) {
-                console.warn('Gagal memperbarui indikator status sheet:', err);
+                console.warn('Gagal memperbarui indikator sheet:', err);
             }
         }
+
+        let autoSyncDebounceTimer = null;
 
         function jadwalkanAutoSyncKeSpreadsheet() {
             try {
                 if (!state.config || !state.config.webhookUrl || state.config.autoSync === false) return;
-                if (typeof kirimDataKeSpreadsheet === 'function') {
-                    kirimDataKeSpreadsheet(true);
+                if (autoSyncDebounceTimer) {
+                    clearTimeout(autoSyncDebounceTimer);
                 }
+                autoSyncDebounceTimer = setTimeout(() => {
+                    if (typeof kirimDataKeSpreadsheet === 'function') {
+                        kirimDataKeSpreadsheet(true);
+                    }
+                }, 400);
             } catch (err) {
                 console.warn('Auto-sync dilewati:', err);
             }
@@ -2268,14 +2446,29 @@ function doPost(e) {
                             state.jenisSampah = data.jenisSampah;
                         }
                         if (Array.isArray(data.transaksi)) {
-                            state.transaksi = data.transaksi;
+                            const remoteTrx = data.transaksi.map(t => {
+                                const tgl = String(t && t.tanggal ? t.tanggal : '').trim();
+                                const per = clampPeriodeKe2026(tgl ? tgl.slice(0, 7) : (t && t.periode));
+                                return {
+                                    ...t,
+                                    tanggal: tgl || `${per}-21`,
+                                    periode: per
+                                };
+                            });
+                            // Gabungkan data remote dengan transaksi lokal yang belum sempat terkirim
+                            const mergedMap = new Map();
+                            remoteTrx.forEach(t => { if (t && t.id) mergedMap.set(t.id, t); });
+                            state.transaksi.forEach(t => { if (t && t.id && !mergedMap.has(t.id)) mergedMap.set(t.id, t); });
+                            state.transaksi = Array.from(mergedMap.values());
                         }
-                        if (data.periodeAktif) {
+                        const savedLocalPeriode = localStorage.getItem(STORAGE_KEYS.periode);
+                        if (!savedLocalPeriode && data.periodeAktif) {
                             state.periodeAktif = clampPeriodeKe2026(data.periodeAktif);
                         }
                         state.config.lastSyncAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                         saveStateToStorage(false);
                         populatePeriodeDropdowns();
+                        sinkronkanTanggalInputDenganPeriode();
                         renderAllViews();
                         if (!silent) showToast('Data berhasil diambil dari Google Spreadsheet.', 'success');
                     }
@@ -2322,6 +2515,15 @@ function doPost(e) {
         function saveStateToStorage(triggerSync = true) {
             try {
                 state.periodeAktif = clampPeriodeKe2026(state.periodeAktif);
+                state.transaksi = (Array.isArray(state.transaksi) ? state.transaksi : []).map(t => {
+                    const tgl = String(t && t.tanggal ? t.tanggal : '').trim();
+                    const per = clampPeriodeKe2026(tgl ? tgl.slice(0, 7) : (t && t.periode));
+                    return {
+                        ...t,
+                        tanggal: tgl || `${per}-21`,
+                        periode: per
+                    };
+                });
                 localStorage.setItem(STORAGE_KEYS.periode, state.periodeAktif);
                 localStorage.setItem(STORAGE_KEYS.nasabah, JSON.stringify(state.nasabahList));
                 localStorage.setItem(STORAGE_KEYS.jenis, JSON.stringify(state.jenisSampah));
@@ -2374,9 +2576,14 @@ function doPost(e) {
                 if (rawConfig) {
                     const parsedConfig = JSON.parse(rawConfig);
                     if (parsedConfig && typeof parsedConfig === 'object') {
+                        const oldUrl = String(parsedConfig.webhookUrl || '').trim();
+                        const resolvedWebhook = (!oldUrl || oldUrl.includes('AKfycbz_-Xs-wKINRrQD8-aXEEFQKOvDFQ3EVUf5-g_UaY8maP7sp-1if0NVMB1B2INFVOGA'))
+                            ? DEFAULT_WEBHOOK_URL
+                            : oldUrl;
                         state.config = {
                             ...state.config,
                             ...parsedConfig,
+                            webhookUrl: resolvedWebhook,
                             logoUrl: normalizeLogoUrl(parsedConfig.logoUrl || state.config.logoUrl)
                         };
                     }
@@ -2563,11 +2770,15 @@ function doPost(e) {
             const periode = clampPeriodeKe2026(state.periodeAktif);
             const tglTimbang = document.getElementById('input-tgl-timbang');
             const tglTarik = document.getElementById('input-tgl-tarik');
+            const tglImport = document.getElementById('import-tgl-timbang');
             if (tglTimbang && (!tglTimbang.value || !tglTimbang.value.startsWith(periode))) {
                 tglTimbang.value = `${periode}-21`;
             }
             if (tglTarik && (!tglTarik.value || !tglTarik.value.startsWith(periode))) {
                 tglTarik.value = `${periode}-21`;
+            }
+            if (tglImport && (!tglImport.value || !tglImport.value.startsWith(periode))) {
+                tglImport.value = `${periode}-21`;
             }
         }
 
@@ -2575,7 +2786,7 @@ function doPost(e) {
             const selectHeader = document.getElementById('periode-bulan');
             if (!selectHeader) return;
             state.periodeAktif = clampPeriodeKe2026(selectHeader.value);
-            saveStateToStorage(false);
+            saveStateToStorage(true);
             sinkronkanTanggalInputDenganPeriode();
             renderAllViews();
         }
@@ -4850,7 +5061,10 @@ function doPost(e) {
             if (!previewEl) return;
             let tahun = parseInt(tahunEl ? tahunEl.value : '2026', 10);
             if (isNaN(tahun) || tahun < TAHUN_MULAI_PENIMBANGAN) tahun = TAHUN_MULAI_PENIMBANGAN;
-            const nextNum = String(state.nasabahList.length + 1).padStart(4, '0');
+            const tahunNasabahCount = state.nasabahList.filter(n =>
+                String(n.noInduk || '').includes(`/${tahun}/`)
+            ).length;
+            const nextNum = String(tahunNasabahCount + 1).padStart(4, '0');
             previewEl.value = `BS.RPM/34.71.01/${tahun}/${nextNum}`;
         }
 
