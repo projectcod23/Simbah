@@ -354,7 +354,8 @@
                         <div class="flex items-center bg-emerald-700 dark:bg-emerald-800 border border-emerald-900 dark:border-emerald-400 rounded-xl px-2.5 py-1 gap-1.5 shadow-sm">
                             <i data-lucide="calendar" class="w-4 h-4 text-emerald-100 shrink-0"></i>
                             <label for="periode-bulan" class="text-xs font-extrabold text-white hidden md:inline">Periode:</label>
-                            <select id="periode-bulan" onchange="gantiPeriodeBulan()" class="periode-select-sharp rounded-lg text-xs sm:text-sm font-extrabold px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"></select>
+                            <select id="periode-bulan" onchange="gantiPeriodeBulan()" aria-label="Pilih Bulan Periode" class="periode-select-sharp rounded-lg text-xs sm:text-sm font-extrabold px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"></select>
+                            <select id="periode-tahun" onchange="gantiPeriodeBulan()" aria-label="Pilih Tahun Periode" class="periode-select-sharp rounded-lg text-xs sm:text-sm font-extrabold px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"></select>
                         </div>
 
                         <button type="button" id="btn-role-aktif" onclick="bukaDaftarAkunAdmin()" title="Klik untuk melihat daftar Username & Password (khusus Admin Utama)" class="flex items-center bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 rounded-xl px-2.5 py-1.5 gap-1.5 shadow-2xs transition-colors">
@@ -1490,7 +1491,7 @@ function createJsonResponse(obj) {
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
                         <label for="input-tahun-nasabah" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tahun Induk (≥ 2026)</label>
-                        <input type="number" id="input-tahun-nasabah" min="2026" max="2199" required oninput="updatePratinjauNoIndukNasabah()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
+                        <input type="number" id="input-tahun-nasabah" min="2026" max="2055" required oninput="updatePratinjauNoIndukNasabah()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-600">
                     </div>
                     <div class="sm:col-span-2">
                         <label for="preview-no-induk-nasabah" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">No. Induk Nasabah Otomatis</label>
@@ -2214,7 +2215,8 @@ function createJsonResponse(obj) {
             const aktifYear = parseInt(String(state.periodeAktif || '').slice(0, 4), 10);
             if (!isNaN(aktifYear) && aktifYear > maxYearInData) maxYearInData = aktifYear;
 
-            const maxYear = Math.max(TAHUN_MULAI_PENIMBANGAN + 4, currentYear + 2, maxYearInData + 1);
+            const tahunAkhir30Tahun = TAHUN_MULAI_PENIMBANGAN + 29; // 2026 s.d. 2055 (30 tahun)
+            const maxYear = Math.max(tahunAkhir30Tahun, currentYear + 1, maxYearInData);
             for (let y = TAHUN_MULAI_PENIMBANGAN; y <= maxYear; y++) {
                 for (let m = 1; m <= 12; m++) {
                     const mm = String(m).padStart(2, '0');
@@ -2227,6 +2229,26 @@ function createJsonResponse(obj) {
                 }
             }
             return list;
+        }
+
+        function getDaftarTahunMulai2026() {
+            const years = new Set([TAHUN_MULAI_PENIMBANGAN]);
+            const now = new Date();
+            const currentYear = isNaN(now.getFullYear()) ? TAHUN_MULAI_PENIMBANGAN : now.getFullYear();
+            if (currentYear >= TAHUN_MULAI_PENIMBANGAN) years.add(currentYear);
+            if (Array.isArray(state.transaksi)) {
+                state.transaksi.forEach(t => {
+                    const y = parseInt(String(t && (t.tanggal || t.periode) || '').slice(0, 4), 10);
+                    if (!isNaN(y) && y >= TAHUN_MULAI_PENIMBANGAN) years.add(y);
+                });
+            }
+            const aktifYear = parseInt(String(state.periodeAktif || '').slice(0, 4), 10);
+            if (!isNaN(aktifYear) && aktifYear >= TAHUN_MULAI_PENIMBANGAN) years.add(aktifYear);
+            const tahunAkhir30Tahun = TAHUN_MULAI_PENIMBANGAN + 29; // 2026 s.d. 2055 (30 tahun)
+            for (let y = TAHUN_MULAI_PENIMBANGAN; y <= tahunAkhir30Tahun; y++) {
+                years.add(y);
+            }
+            return Array.from(years).sort((a, b) => a - b);
         }
 
         function clampPeriodeKe2026(periodeStr) {
@@ -2521,14 +2543,53 @@ function createJsonResponse(obj) {
                     perbaruiIndikatorStatusSheet('ready');
                     if (!silent) {
                         const jmlTrx = parsed && parsed.counts ? parsed.counts.transaksi : state.transaksi.length;
-                        showToast(`Berhasil sinkron (${jmlTrx} catatan transaksi) ke Google Spreadsheet.`, 'success');
+                        const jmlOkt = state.transaksi.filter(t => String(t.periode || t.tanggal || '').startsWith('2026-10')).length;
+                        showToast(`Berhasil sinkron (${jmlTrx} catatan total, ${jmlOkt} catatan Oktober 2026) ke Google Spreadsheet.`, 'success');
                     }
                 })
                 .catch(err => {
-                    console.warn('Gagal mengirim update ke Spreadsheet:', err);
-                    perbaruiIndikatorStatusSheet('error');
-                    if (!silent) showToast('Gagal mengirim ke Spreadsheet. Pastikan deployment Apps Script berakses "Siapa saja (Anyone)".', 'error');
+                    console.warn('Fetch POST ke Apps Script dialihkan ke jalur cadangan form POST:', err);
+                    try {
+                        kirimViaHiddenFormPost(url, payload);
+                        state.config.lastSyncAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                        saveStateToStorage(false);
+                        perbaruiIndikatorStatusSheet('ready');
+                        if (!silent) {
+                            const jmlOkt = state.transaksi.filter(t => String(t.periode || t.tanggal || '').startsWith('2026-10')).length;
+                            showToast(`Data (${state.transaksi.length} catatan total, ${jmlOkt} catatan Oktober 2026) dikirim ke Spreadsheet.`, 'success');
+                        }
+                    } catch (fallbackErr) {
+                        console.warn('Gagal mengirim update ke Spreadsheet:', fallbackErr);
+                        perbaruiIndikatorStatusSheet('error');
+                        if (!silent) showToast('Gagal mengirim ke Spreadsheet. Periksa URL Web App & izin deployment Apps Script.', 'error');
+                    }
                 });
+        }
+
+        function kirimViaHiddenFormPost(url, payload) {
+            let iframe = document.getElementById('simbah-hidden-sync-frame');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.id = 'simbah-hidden-sync-frame';
+                iframe.name = 'simbah_hidden_sync_frame';
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+            }
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = url;
+            form.target = 'simbah_hidden_sync_frame';
+            form.style.display = 'none';
+
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'payload';
+            input.value = JSON.stringify(payload);
+            form.appendChild(input);
+
+            document.body.appendChild(form);
+            form.submit();
+            setTimeout(() => form.remove(), 3000);
         }
 
         function saveStateToStorage(triggerSync = true) {
@@ -2763,13 +2824,24 @@ function createJsonResponse(obj) {
         }
 
         function populatePeriodeDropdowns() {
-            const daftar = getDaftarPeriodeMulai2026();
             state.periodeAktif = clampPeriodeKe2026(state.periodeAktif);
+            const [aktifTahunStr, aktifBulanStr] = state.periodeAktif.split('-');
+            const aktifBulan = String(parseInt(aktifBulanStr, 10) || 6).padStart(2, '0');
+            const aktifTahun = parseInt(aktifTahunStr, 10) || TAHUN_MULAI_PENIMBANGAN;
 
-            const selectHeader = document.getElementById('periode-bulan');
-            if (selectHeader) {
-                selectHeader.innerHTML = daftar.map(p =>
-                    `<option value="${p.value}" ${p.value === state.periodeAktif ? 'selected' : ''}>${p.label}</option>`
+            const selectBulan = document.getElementById('periode-bulan');
+            if (selectBulan) {
+                selectBulan.innerHTML = NAMA_BULAN.map((namaBulan, idx) => {
+                    const mm = String(idx + 1).padStart(2, '0');
+                    return `<option value="${mm}" ${mm === aktifBulan ? 'selected' : ''}>${namaBulan}</option>`;
+                }).join('');
+            }
+
+            const selectTahun = document.getElementById('periode-tahun');
+            if (selectTahun) {
+                const daftarTahun = getDaftarTahunMulai2026();
+                selectTahun.innerHTML = daftarTahun.map(y =>
+                    `<option value="${y}" ${y === aktifTahun ? 'selected' : ''}>${y}</option>`
                 ).join('');
             }
 
@@ -2802,9 +2874,12 @@ function createJsonResponse(obj) {
         }
 
         function gantiPeriodeBulan() {
-            const selectHeader = document.getElementById('periode-bulan');
-            if (!selectHeader) return;
-            state.periodeAktif = clampPeriodeKe2026(selectHeader.value);
+            const selectBulan = document.getElementById('periode-bulan');
+            const selectTahun = document.getElementById('periode-tahun');
+            if (!selectBulan || !selectTahun) return;
+            const bulanVal = String(selectBulan.value || '06').padStart(2, '0');
+            const tahunVal = String(selectTahun.value || TAHUN_MULAI_PENIMBANGAN);
+            state.periodeAktif = clampPeriodeKe2026(`${tahunVal}-${bulanVal}`);
             saveStateToStorage(true);
             sinkronkanTanggalInputDenganPeriode();
             renderAllViews();
