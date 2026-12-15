@@ -2469,6 +2469,16 @@ function createJsonResponse(obj) {
                         if (Array.isArray(data.nasabahList) && data.nasabahList.length > 0) {
                             state.nasabahList = data.nasabahList;
                         }
+                        if (Array.isArray(data.extraNasabah) && data.extraNasabah.length > 0) {
+                            const existingNames = new Set(state.nasabahList.map(n => String(n.nama || '').trim().toLowerCase()));
+                            data.extraNasabah.forEach(n => {
+                                const key = String(n && n.nama ? n.nama : '').trim().toLowerCase();
+                                if (key && !existingNames.has(key)) {
+                                    state.nasabahList.push(n);
+                                    existingNames.add(key);
+                                }
+                            });
+                        }
                         if (Array.isArray(data.jenisSampah) && data.jenisSampah.length > 0) {
                             state.jenisSampah = data.jenisSampah;
                         }
@@ -2486,6 +2496,23 @@ function createJsonResponse(obj) {
                             const mergedMap = new Map();
                             remoteTrx.forEach(t => { if (t && t.id) mergedMap.set(t.id, t); });
                             state.transaksi.forEach(t => { if (t && t.id && !mergedMap.has(t.id)) mergedMap.set(t.id, t); });
+
+                            if (Array.isArray(data.extraTransaksi) && data.extraTransaksi.length > 0) {
+                                data.extraTransaksi.forEach(et => {
+                                    if (!et || !et.id) return;
+                                    const tgl = String(et.tanggal || '').trim();
+                                    const per = clampPeriodeKe2026(tgl ? tgl.slice(0, 7) : et.periode);
+                                    const normalizedExtra = {
+                                        ...et,
+                                        tanggal: tgl || `${per}-21`,
+                                        periode: per
+                                    };
+                                    if (!mergedMap.has(normalizedExtra.id)) {
+                                        mergedMap.set(normalizedExtra.id, normalizedExtra);
+                                    }
+                                });
+                            }
+
                             state.transaksi = Array.from(mergedMap.values());
                         }
                         const savedLocalPeriode = localStorage.getItem(STORAGE_KEYS.periode);
