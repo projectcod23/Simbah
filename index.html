@@ -389,6 +389,11 @@
                             <span id="label-status-sheet" class="hidden lg:inline">Sheet & Logo</span>
                         </button>
 
+                        <button type="button" onclick="kirimDataKeSpreadsheet(false)" id="btn-quick-sync-header" title="Kirim & Sinkronkan Semua Data ke Google Spreadsheet Sekarang" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-bold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800 rounded-xl transition-colors">
+                            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                            <span class="hidden md:inline">Kirim ke Sheet</span>
+                        </button>
+
                         <button type="button" onclick="logoutAdminSession()" title="Keluar ke Halaman Login" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 rounded-xl transition-colors">
                             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                             <span class="hidden sm:inline">Keluar</span>
@@ -2496,19 +2501,33 @@ function createJsonResponse(obj) {
             };
             fetch(url, {
                 method: 'POST',
+                redirect: 'follow',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
                 body: JSON.stringify(payload)
             })
-                .then(res => res.text())
-                .then(() => {
+                .then(async res => {
+                    const text = await res.text();
+                    let parsed = null;
+                    try {
+                        parsed = JSON.parse(text);
+                    } catch (_) {}
+                    if (parsed && parsed.ok === false) {
+                        throw new Error(parsed.error || 'Apps Script menolak permintaan.');
+                    }
                     state.config.lastSyncAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                     saveStateToStorage(false);
                     perbaruiIndikatorStatusSheet('ready');
-                    if (!silent) showToast('Update data berhasil dikirim ke Google Spreadsheet.', 'success');
+                    if (!silent) {
+                        const jmlTrx = parsed && parsed.counts ? parsed.counts.transaksi : state.transaksi.length;
+                        showToast(`Berhasil sinkron (${jmlTrx} catatan transaksi) ke Google Spreadsheet.`, 'success');
+                    }
                 })
                 .catch(err => {
                     console.warn('Gagal mengirim update ke Spreadsheet:', err);
                     perbaruiIndikatorStatusSheet('error');
-                    if (!silent) showToast('Gagal mengirim update ke Spreadsheet.', 'error');
+                    if (!silent) showToast('Gagal mengirim ke Spreadsheet. Pastikan deployment Apps Script berakses "Siapa saja (Anyone)".', 'error');
                 });
         }
 
@@ -3031,7 +3050,8 @@ function createJsonResponse(obj) {
 
             state.keranjangTimbang = [];
             state.periodeAktif = periode;
-            saveStateToStorage();
+            saveStateToStorage(false);
+            kirimDataKeSpreadsheet(false);
             populatePeriodeDropdowns();
             sinkronkanTanggalInputDenganPeriode();
 
